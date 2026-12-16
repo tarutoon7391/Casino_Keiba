@@ -797,69 +797,39 @@ button.main{background:#2ecc71;color:#fff}
 #bar .skipstr{background:#ff9500;color:#fff}
 #info .rname{font-size:16px}
 
-/* ===== 文化祭カジノ 観戦専用モード ===== */
-body.watch #app{left:0;width:100vw;transform:none;box-shadow:none}
-body.watch #bar,body.watch #bet,body.watch #settle,body.watch #tickets,body.watch #pick,body.watch #stable,body.watch #login,body.watch #train{display:none!important}
-body.watch #hud{left:1.2vw;top:1.2vw;padding:.8vw 1.1vw;border-radius:1vw;min-width:0}
-body.watch #hud .row{font-size:clamp(14px,1.5vw,30px);line-height:1.45;gap:.5vw}
-body.watch #hud .pos{width:1.8em}
-body.watch #hud .num,body.watch .num{width:1.5em;height:1.5em;line-height:1.5em;font-size:inherit;border-radius:.25em}
-body.watch #info{right:1.2vw;top:1.2vw;padding:.8vw 1.2vw;border-radius:1vw}
-body.watch #info .rname{font-size:clamp(16px,1.8vw,36px)}
-body.watch #info small{display:block;font-size:clamp(12px,1.1vw,22px);opacity:.85}
-body.watch #com{left:20vw;right:20vw;bottom:2vw}
-body.watch #com .cl{font-size:clamp(15px,1.6vw,32px);padding:.5vw 1vw}
-body.watch #com .cl.old{font-size:clamp(13px,1.25vw,25px)}
-body.watch #com .tag{font-size:.7em}
-body.watch #center{font-size:clamp(40px,7vw,140px)}
-body.watch #focus{left:1.2vw;top:1.2vw;font-size:clamp(14px,1.5vw,30px);padding:.6vw 1vw;gap:.6vw}
-#wCard,#wResult{display:none;position:fixed;z-index:20;color:#fff;font-family:inherit}
-#wCard{right:1.5vw;top:1.5vw;bottom:1.5vw;width:min(46vw,900px);background:rgba(8,16,30,.86);border-radius:1.2vw;padding:1.2vw 1.6vw;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.5)}
-#wCard .wh{display:flex;align-items:baseline;justify-content:space-between;gap:1vw;border-bottom:2px solid rgba(255,255,255,.2);padding-bottom:.6vw}
-#wCard .wh b{font-size:clamp(18px,2vw,40px)}
-#wCard .wh span{font-size:clamp(12px,1.15vw,24px);opacity:.85}
-#wCard .wrows{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin:.4vw 0}
-#wCard .wr{display:grid;grid-template-columns:3.2em 1fr 4.6em 2.6em 4.4em 4.2em;align-items:center;gap:.6vw;font-size:clamp(15px,1.7vw,34px);padding:.2vw .5vw;border-radius:.6vw;border:2px solid transparent}
-#wCard .wr.fc{border-color:#ffd60a;background:rgba(255,214,10,.12)}
-#wCard .wr .num{width:1.8em;height:1.8em;line-height:1.8em;font-size:1.05em;border-radius:.3em}
-#wCard .wr .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#wCard .wr .stl{font-size:.75em;opacity:.85;text-align:center}
-#wCard .wr .pp{font-size:.75em;opacity:.85;text-align:right}
-#wCard .wr .od{font-weight:900;color:#ffd84d;text-align:right;font-size:1.3em}
-#wCard .wr .od small{font-size:.55em;font-weight:700;margin-left:.1em}
-#wCard .wr .arw{font-size:1.1em;text-align:center}
-#wCard .whead{display:grid;grid-template-columns:3.2em 1fr 4.6em 2.6em 4.4em 4.2em;gap:.6vw;font-size:clamp(11px,1vw,20px);opacity:.7;padding:0 .5vw}
-#wCard .wft{display:flex;align-items:center;justify-content:space-between;gap:1vw;border-top:2px solid rgba(255,255,255,.2);padding-top:.7vw}
-#wCard .wtime{font-size:clamp(20px,2.6vw,52px);font-weight:900}
-#wCard .wtime b{color:#ffd84d;font-size:1.4em}
-#wCard .wtime.paused b{color:#ff9f9f}
-#wCard .whist{font-size:clamp(11px,1vw,20px);opacity:.9;display:flex;flex-wrap:wrap;gap:.3vw;align-items:center}
-#wCard .whist .num{width:1.6em;height:1.6em;line-height:1.6em}
-.wbtns{display:flex;gap:.6vw}
-.wbtns button{font:inherit;font-size:clamp(12px,1.1vw,22px);font-weight:800;border:0;border-radius:.6vw;padding:.5vw 1vw;background:#ffffff22;color:#fff;cursor:pointer}
-.wbtns button.main{background:#ffcc33;color:#1a1a1a}
-#wResult{inset:0;background:radial-gradient(ellipse at center,rgba(10,20,40,.72),rgba(5,10,20,.92));flex-direction:column;align-items:center;justify-content:center;gap:1.2vw}
-#wResult .wt{font-size:clamp(18px,2.2vw,44px);opacity:.9}
-#wResult .win{display:flex;align-items:center;gap:2vw}
-#wResult .win .big{font-size:clamp(90px,16vw,320px);font-weight:900;width:1.35em;height:1.35em;line-height:1.35em;text-align:center;border-radius:.16em;box-shadow:0 0 50px rgba(255,220,100,.55),inset 0 0 0 4px rgba(0,0,0,.25)}
-#wResult .win .wn{display:flex;flex-direction:column;gap:.6vw}
-#wResult .win .wn i{font-style:normal;font-size:clamp(22px,3vw,60px);color:#ffd84d;font-weight:900}
-#wResult .win .wn b{font-size:clamp(28px,4.2vw,84px)}
-#wResult .win .wn span{font-size:clamp(16px,2vw,40px);opacity:.9}
-#wResult .wlist{display:grid;grid-template-columns:repeat(4,auto);gap:.6vw 2.4vw;font-size:clamp(15px,1.8vw,36px);margin-top:1vw}
-#wResult .wlist div{display:flex;align-items:center;gap:.6vw;white-space:nowrap}
-#wResult .wlist .pos{opacity:.75;min-width:2.4em;text-align:right}
-#wResult .wlist .num{width:1.6em;height:1.6em;line-height:1.6em;font-size:1em}
-#wResult .wnext{margin-top:1.4vw;display:flex;align-items:center;gap:1.2vw;font-size:clamp(13px,1.3vw,26px);opacity:.9}
+/* ===== 文化祭カジノ 観戦専用モード =====
+   画面の作りはAsoDerbyのまま(スマホは全画面、PCは中央の縦長カラム)。
+   本馬場の間は上に3D・下に出馬表(人気と倍率)、賭ける操作だけ外してある */
+body.watch #bar,body.watch #settle,body.watch #tickets,body.watch #pick,body.watch #stable,body.watch #login,body.watch #train{display:none!important}
 body.watch #hud .row .hn{flex:1}
-body.watch #hud .hp{font-size:.8em;opacity:.85;margin-left:.6em}
-body.watch #hud .ho{font-weight:900;color:#ffd84d;min-width:2.6em;text-align:right}
-body.watch #focus .fo{color:#ffd84d;font-size:1.2em}
-#wCard .wr .pp b{font-size:1.25em;color:#fff}
-#wResult .win .wn em{font-style:normal;font-size:clamp(20px,2.6vw,52px);font-weight:800}
+body.watch #hud .hp{font-size:.85em;opacity:.85;margin-left:6px}
+body.watch #hud .ho{font-weight:900;color:#ffd84d;min-width:30px;text-align:right}
+body.watch #focus .fo{color:#ffd84d;font-size:14px}
+body.watch #bet .ob{cursor:default;pointer-events:none}
+body.watch #bet .ob small{font-size:10px;margin-left:1px}
+body.watch #bet .money{font-size:14px}
+body.watch #bet .money.paused{color:#ff9f9f}
+body.watch #bet .whist{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:10px;opacity:.85;min-width:0}
+body.watch #bet .whist .num{width:18px;height:18px;line-height:18px;font-size:11px}
+body.watch #bet .bft .go{margin-left:auto;padding:7px 14px;font-size:13px;line-height:1.2}
+#wResult{display:none;position:fixed;inset:0;z-index:20;color:#fff;background:radial-gradient(ellipse at center,rgba(10,20,40,.78),rgba(5,10,20,.94));flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;box-sizing:border-box}
+#wResult .wt{font-size:16px;opacity:.9}
+#wResult .win{display:flex;align-items:center;gap:16px}
+#wResult .win .big{font-size:96px;font-weight:900;width:1.3em;height:1.3em;line-height:1.3em;text-align:center;border-radius:.16em;box-shadow:0 0 40px rgba(255,220,100,.55),inset 0 0 0 4px rgba(0,0,0,.25);flex:none}
+#wResult .win .wn{display:flex;flex-direction:column;gap:4px}
+#wResult .win .wn i{font-style:normal;font-size:22px;color:#ffd84d;font-weight:900}
+#wResult .win .wn b{font-size:28px}
+#wResult .win .wn em{font-style:normal;font-size:16px;font-weight:800}
 #wResult .win .wn em strong{color:#ffd84d;font-size:1.3em}
-#wResult .wlist small{font-size:.7em;opacity:.8}
-#wHelp{display:none;position:fixed;left:50%;bottom:1vw;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.75);color:#fff;border-radius:.8vw;padding:.6vw 1.2vw;font-size:clamp(12px,1.1vw,22px)}
+#wResult .win .wn span{font-size:13px;opacity:.9}
+#wResult .wlist{display:grid;grid-template-columns:repeat(2,auto);gap:6px 18px;font-size:15px;margin-top:6px}
+#wResult .wlist div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#wResult .wlist .pos{opacity:.75;min-width:2.4em;text-align:right}
+#wResult .wlist .num{width:22px;height:22px;line-height:22px;font-size:13px}
+#wResult .wlist small{font-size:11px;opacity:.8}
+#wResult .wnext{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;opacity:.9}
+#wResult .wnext button{font:inherit;font-size:15px;font-weight:800;padding:9px 22px}
+#wHelp{display:none;position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.78);color:#fff;border-radius:8px;padding:6px 12px;font-size:11px;width:max-content;max-width:90%;text-align:center}
 </style>
 </head>
 <body class="watch">
@@ -877,7 +847,7 @@ body.watch #focus .fo{color:#ffd84d;font-size:1.2em}
 <div id="login"></div>
 <div id="train"></div>
 <div id="settle" class="sheet"></div>
-<div id="wCard"></div>
+
 <div id="wResult"></div>
 <div id="wHelp"></div>
 <div id="bar">
@@ -2153,6 +2123,7 @@ function oddsBtn(type, h) {
   return `<button class="ob" data-buy="${type}" data-h="${h.join(',')}"><b>${fmtOdds(odds(type, h))}</b>${a ? `<i>${yen(a)}</i>` : ''}</button>`;
 }
 function renderBet() {
+  if (WATCH) { if (wPhase === 'card') renderCard(); return; }
   const t = TYPE[betType], total = slipTotal(), pair = betType === 'umaren' || betType === 'umatan';
   const rows = runners.map(r => {
     const i = r.i, isAxis = pair && axis === i;
@@ -4356,7 +4327,7 @@ const W_DIST = Math.min(3600, Math.max(1000, wNum('dist', 1200)));
 const W_NAMES = ['ASO CASINOカップ', '北九州ステークス', '小倉スプリント', 'ジャックポット賞', 'ロイヤルフラッシュ賞', 'ブラックジャック特別', 'バカラ記念', 'ルーレットカップ',
   'フルハウスステークス', 'エースハイ賞', 'ダブルダウン特別', 'ストレートフラッシュ杯'];
 const W_HIST_KEY = 'casino_keiba_hist';
-const wCard = document.getElementById('wCard'), wResult = document.getElementById('wResult'), wHelp = document.getElementById('wHelp');
+const wResult = document.getElementById('wResult'), wHelp = document.getElementById('wHelp');
 let wPhase = 'card', wLeft = W_BET, wPaused = false, wResT = 0, wCardT = 0, wHist = [];
 try { wHist = JSON.parse(localStorage.getItem(W_HIST_KEY) || '[]'); if (!Array.isArray(wHist)) wHist = []; } catch (e) { wHist = []; }
 try { raceNo = +localStorage.getItem('casino_keiba_no') || 0; } catch (e) {}
@@ -4381,7 +4352,7 @@ function watchNewRace() {
   resetRace(); startPaddock();
   wPhase = 'card'; wLeft = W_BET; wPaused = false; wCardT = 0;
   wResult.style.display = 'none';
-  renderCard(); wCard.style.display = 'flex';
+  betSheet.classList.add('open'); renderCard(); refreshView();
 }
 // 倍率は小数点なしの2〜10倍。もとの強さから「払戻率80%なら何倍か」を出して縮め、
 // 着順の抽選もこの倍率どおりの確率(1/倍率の比)にそろえる(表示の倍率と勝ちやすさがずれないように)
@@ -4403,27 +4374,31 @@ function histHTML() {
   return `<span>これまでの1着</span>${wHist.slice(-10).map(h => `<span class="num" style="background:${WAKU[h.n - 1]};color:${WAKU_TXT[h.n - 1]}">${h.n}</span>`).join('')}`;
 }
 function renderCard() {
-  const rows = runners.map(r => `<div class="wr" data-i="${r.i}">${badge(r.i)}<span class="nm">${r.o.name}</span><span class="stl">${styleTag(r.o.style)}</span>${condIcon(r.i)}<span class="pp"><b>${pop[r.i]}</b>人気</span>${W_ODDS ? `<span class="od">${wOdds(r.i)}<small>倍</small></span>` : '<span></span>'}</div>`).join('');
-  wCard.innerHTML = `
-    <div class="wh"><b>${race.name}</b><span>${race.surface}${D}m ${{ 晴: '☀晴', 曇: '☁曇', 雨: '☂雨', 雪: '❄雪' }[race.weather]} 馬場${BABA[race.baba]}</span></div>
-    <div class="whead"><span>馬番</span><span>馬名</span><span style="text-align:center">脚質</span><span style="text-align:center">調子</span><span style="text-align:right">人気</span><span style="text-align:right">${W_ODDS ? '倍率' : ''}</span></div>
-    <div class="wrows">${rows}</div>
-    <div class="wft"><div class="wtime" id="wTime"></div><div class="wbtns"><button data-w="pause" id="wPause"></button><button class="main" data-w="go">今すぐ発走</button></div></div>
-    <div class="whist">${histHTML()}</div>`;
+  const rows = runners.map(r => { const i = r.i;
+    return `<div class="row ${focusH === i ? 'fc' : ''}" data-row="${i}">
+      ${badge(i)}<div class="nm">${r.o.name}<small>${styleTag(r.o.style)} ・ ${condIcon(i)} ${COND[cond[i]].n}</small><div class="sts">${statLine(i)}</div></div>
+      <div class="pp">${pop[i]}<small>人気</small></div>${W_ODDS ? `<div class="ob"><b>${wOdds(i)}<small>倍</small></b></div>` : ''}</div>`; }).join('');
+  betSheet.innerHTML = `
+  <div class="bhd">
+    <div class="ttl"><b>${race.name}</b> ${race.surface}${D}m ${{ 晴: '☀', 曇: '☁', 雨: '☂', 雪: '❄' }[race.weather]}${BABA[race.baba]}<span class="money" id="wTime"></span></div>
+    <div class="hint">${W_ODDS ? '倍率は1着を当てたときの払い戻し倍率（単勝）' : '1着になる馬を予想してください'}</div>
+  </div>
+  <div class="blist">${rows}</div>
+  <div class="bft"><div class="whist">${histHTML()}</div><button data-w="pause" id="wPause"></button><button class="main go" data-w="go">発走</button></div>`;
   updateCardTimer(true);
 }
 function updateCardTimer(force) {
   const t = document.getElementById('wTime'); if (!t) return;
   const s = Math.max(0, Math.ceil(wLeft));
-  const txt = wPaused ? `一時停止中 <b>${s}</b>秒` : `発走まで <b>${s}</b>秒`;
-  if (force || t.dataset.v !== txt) { t.innerHTML = txt; t.dataset.v = txt; t.classList.toggle('paused', wPaused); }
+  const txt = wPaused ? `一時停止中 ${s}秒` : `発走まで ${s}秒`;
+  if (force || t.dataset.v !== txt) { t.textContent = txt; t.dataset.v = txt; t.classList.toggle('paused', wPaused); }
   const pb = document.getElementById('wPause'); if (pb) pb.textContent = wPaused ? '再開' : '一時停止';
-  wCard.querySelectorAll('.wr').forEach(el => el.classList.toggle('fc', +el.dataset.i === focusH));
+  betSheet.querySelectorAll('.row').forEach(el => el.classList.toggle('fc', +el.dataset.row === focusH));
 }
 // 発走：出馬表を閉じてゲートイン
 function watchStart() {
   if (wPhase !== 'card') return;
-  wPhase = 'race'; wCard.style.display = 'none';
+  wPhase = 'race'; betSheet.classList.remove('open'); refreshView();
   resetRace(); state = 'count'; countT = 9.8; speed = 1; camMode = 'com'; lastMode = '';
 }
 // 結果画面(全頭の着順を大きく)
@@ -4468,7 +4443,13 @@ addEventListener('keydown', ev => {
   else if (k === 'f') toggleFull();
   else if (k === 'h') showHelp();
 });
-for (const el of [wCard, wResult]) el.addEventListener('click', ev => {
+betSheet.addEventListener('click', ev => {
+  ev.stopPropagation();
+  const b = ev.target.closest('[data-w]');
+  if (b) { if (b.dataset.w === 'go') watchStart(); else if (b.dataset.w === 'pause') { wPaused = !wPaused; updateCardTimer(true); } return; }
+  const row = ev.target.closest('.row'); if (row) { focusHorse(+row.dataset.row, true); updateCardTimer(true); }
+}, true);
+for (const el of [wResult]) el.addEventListener('click', ev => {
   const b = ev.target.closest('[data-w]'); if (!b) return;
   const a = b.dataset.w;
   if (a === 'go') watchStart();
