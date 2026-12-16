@@ -819,16 +819,16 @@ body.watch #focus{left:1.2vw;top:1.2vw;font-size:clamp(14px,1.5vw,30px);padding:
 #wCard .wh b{font-size:clamp(18px,2vw,40px)}
 #wCard .wh span{font-size:clamp(12px,1.15vw,24px);opacity:.85}
 #wCard .wrows{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin:.4vw 0}
-#wCard .wr{display:grid;grid-template-columns:3.2em 1fr 5em 3em 4.4em 5.2em;align-items:center;gap:.6vw;font-size:clamp(15px,1.7vw,34px);padding:.2vw .5vw;border-radius:.6vw;border:2px solid transparent}
+#wCard .wr{display:grid;grid-template-columns:3.2em 1fr 4.6em 2.6em 4.4em 4.2em;align-items:center;gap:.6vw;font-size:clamp(15px,1.7vw,34px);padding:.2vw .5vw;border-radius:.6vw;border:2px solid transparent}
 #wCard .wr.fc{border-color:#ffd60a;background:rgba(255,214,10,.12)}
 #wCard .wr .num{width:1.8em;height:1.8em;line-height:1.8em;font-size:1.05em;border-radius:.3em}
 #wCard .wr .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wCard .wr .stl{font-size:.75em;opacity:.85;text-align:center}
 #wCard .wr .pp{font-size:.75em;opacity:.85;text-align:right}
-#wCard .wr .od{font-weight:900;color:#ffd84d;text-align:right}
+#wCard .wr .od{font-weight:900;color:#ffd84d;text-align:right;font-size:1.3em}
 #wCard .wr .od small{font-size:.55em;font-weight:700;margin-left:.1em}
 #wCard .wr .arw{font-size:1.1em;text-align:center}
-#wCard .whead{display:grid;grid-template-columns:3.2em 1fr 5em 3em 4.4em 5.2em;gap:.6vw;font-size:clamp(11px,1vw,20px);opacity:.7;padding:0 .5vw}
+#wCard .whead{display:grid;grid-template-columns:3.2em 1fr 4.6em 2.6em 4.4em 4.2em;gap:.6vw;font-size:clamp(11px,1vw,20px);opacity:.7;padding:0 .5vw}
 #wCard .wft{display:flex;align-items:center;justify-content:space-between;gap:1vw;border-top:2px solid rgba(255,255,255,.2);padding-top:.7vw}
 #wCard .wtime{font-size:clamp(20px,2.6vw,52px);font-weight:900}
 #wCard .wtime b{color:#ffd84d;font-size:1.4em}
@@ -851,6 +851,14 @@ body.watch #focus{left:1.2vw;top:1.2vw;font-size:clamp(14px,1.5vw,30px);padding:
 #wResult .wlist .pos{opacity:.75;min-width:2.4em;text-align:right}
 #wResult .wlist .num{width:1.6em;height:1.6em;line-height:1.6em;font-size:1em}
 #wResult .wnext{margin-top:1.4vw;display:flex;align-items:center;gap:1.2vw;font-size:clamp(13px,1.3vw,26px);opacity:.9}
+body.watch #hud .row .hn{flex:1}
+body.watch #hud .hp{font-size:.8em;opacity:.85;margin-left:.6em}
+body.watch #hud .ho{font-weight:900;color:#ffd84d;min-width:2.6em;text-align:right}
+body.watch #focus .fo{color:#ffd84d;font-size:1.2em}
+#wCard .wr .pp b{font-size:1.25em;color:#fff}
+#wResult .win .wn em{font-style:normal;font-size:clamp(20px,2.6vw,52px);font-weight:800}
+#wResult .win .wn em strong{color:#ffd84d;font-size:1.3em}
+#wResult .wlist small{font-size:.7em;opacity:.8}
 #wHelp{display:none;position:fixed;left:50%;bottom:1vw;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.75);color:#fff;border-radius:.8vw;padding:.6vw 1.2vw;font-size:clamp(12px,1.1vw,22px)}
 </style>
 </head>
@@ -2244,7 +2252,7 @@ function updateFocusLabel() {
   if (state !== 'paddock') { focusEl.style.display = 'none'; return; }
   const r = runners[focusH];
   focusEl.style.display = 'flex';
-  focusEl.innerHTML = `${badge(focusH)}<b>${r.o.name}</b><span>${styleTag(r.o.style)}</span>${condIcon(focusH)}<span>${pop[focusH]}番人気</span>`;
+  focusEl.innerHTML = `${badge(focusH)}<b>${r.o.name}</b><span>${styleTag(r.o.style)}</span>${condIcon(focusH)}<span>${pop[focusH]}番人気</span>${WATCH && W_ODDS ? `<b class="fo">${wOdds(focusH)}倍</b>` : ''}`;
 }
 
 function hits(type, h, o) {         // o: 着順(馬番index配列)
@@ -2309,7 +2317,7 @@ function updateHUD(dt, order, lead) {
   if (pv !== (pickEl.style.display === 'flex')) renderPicker();
   document.documentElement.style.setProperty('--pickH', pv ? '50px' : '0px');
   const wi = watchedHorse();
-  hud.innerHTML = list.slice(0, WATCH ? N_HORSE : 5).map((r, k) => `<div class="row ${r.i === wi ? 'watch' : ownedSlots[r.i] ? 'me' : ''}"><span class="pos">${k + 1}</span>${badge(r.i)}<span>${ownedSlots[r.i] ? '▼' : ''}${r.o.name}</span></div>`).join('');
+  hud.innerHTML = list.slice(0, WATCH ? N_HORSE : 5).map((r, k) => `<div class="row ${r.i === wi ? 'watch' : ownedSlots[r.i] ? 'me' : ''}"><span class="pos">${k + 1}</span>${badge(r.i)}<span class="hn">${ownedSlots[r.i] ? '▼' : ''}${r.o.name}</span>${WATCH ? `<span class="hp">${pop[r.i]}人気</span>${W_ODDS ? `<span class="ho">${wOdds(r.i)}倍</span>` : ''}` : ''}</div>`).join('');
   const rem = Math.max(0, D - lead.trav);
   info.innerHTML = `<b class="rname">${race.name || race.cls.n}</b>${WATCH ? `<small>${race.surface}${D}m ${{ 晴: '☀', 曇: '☁', 雨: '☂', 雪: '❄' }[race.weather]} ${BABA[race.baba]}</small>` : ''}`;
 }
@@ -4343,6 +4351,7 @@ const wNum = (k, d) => { const v = parseFloat(WQ.get(k)); return isFinite(v) ? v
 const W_BET = Math.max(5, wNum('bet', 90));
 const W_AUTO = Math.max(0, wNum('auto', 0));
 const W_ODDS = wNum('odds', 1) !== 0;
+const W_MIN = 2, W_MAX = 10;                       // 倍率の範囲(整数)
 const W_DIST = Math.min(3600, Math.max(1000, wNum('dist', 1200)));
 const W_NAMES = ['ASO CASINOカップ', '北九州ステークス', '小倉スプリント', 'ジャックポット賞', 'ロイヤルフラッシュ賞', 'ブラックジャック特別', 'バカラ記念', 'ルーレットカップ',
   'フルハウスステークス', 'エースハイ賞', 'ダブルダウン特別', 'ストレートフラッシュ杯'];
@@ -4368,21 +4377,36 @@ function watchNewRace() {
   placeMarkers();
   cond = stats.map(st => rollCond(st.hlt));
   finishOdds();
+  wSetOdds();
   resetRace(); startPaddock();
   wPhase = 'card'; wLeft = W_BET; wPaused = false; wCardT = 0;
   wResult.style.display = 'none';
   renderCard(); wCard.style.display = 'flex';
 }
-const wOdds = i => fmtOdds(odds('tan', [i]));
+// 倍率は小数点なしの2〜10倍。もとの強さから「払戻率80%なら何倍か」を出して縮め、
+// 着順の抽選もこの倍率どおりの確率(1/倍率の比)にそろえる(表示の倍率と勝ちやすさがずれないように)
+let wOddsArr = [];
+function wSetOdds() {
+  const tot = wt.reduce((a, b) => a + b, 0);
+  // そのままだと大穴が何十倍にもなるので、対数で2〜10倍に縮めて整数に丸める(本命≒2〜4倍、大穴≒9〜10倍)
+  wOddsArr = wt.map(x => {
+    const raw = Math.max(1, 0.8 / (x / tot));
+    return Math.min(W_MAX, Math.max(W_MIN, Math.round(W_MIN + (W_MAX - W_MIN) * Math.log(raw) / Math.log(60))));
+  });
+  const prev = [...pop];
+  wt = wOddsArr.map(o => 1 / o); WT = wt.reduce((a, b) => a + b, 0);
+  [...Array(N_HORSE).keys()].sort((a, b) => wOddsArr[a] - wOddsArr[b] || prev[a] - prev[b]).forEach((h, k) => pop[h] = k + 1);
+}
+const wOdds = i => wOddsArr[i];
 function histHTML() {
   if (!wHist.length) return '';
   return `<span>これまでの1着</span>${wHist.slice(-10).map(h => `<span class="num" style="background:${WAKU[h.n - 1]};color:${WAKU_TXT[h.n - 1]}">${h.n}</span>`).join('')}`;
 }
 function renderCard() {
-  const rows = runners.map(r => `<div class="wr" data-i="${r.i}">${badge(r.i)}<span class="nm">${r.o.name}</span><span class="stl">${styleTag(r.o.style)}</span>${condIcon(r.i)}<span class="pp">${pop[r.i]}番人気</span>${W_ODDS ? `<span class="od">${wOdds(r.i)}<small>倍</small></span>` : '<span></span>'}</div>`).join('');
+  const rows = runners.map(r => `<div class="wr" data-i="${r.i}">${badge(r.i)}<span class="nm">${r.o.name}</span><span class="stl">${styleTag(r.o.style)}</span>${condIcon(r.i)}<span class="pp"><b>${pop[r.i]}</b>人気</span>${W_ODDS ? `<span class="od">${wOdds(r.i)}<small>倍</small></span>` : '<span></span>'}</div>`).join('');
   wCard.innerHTML = `
     <div class="wh"><b>${race.name}</b><span>${race.surface}${D}m ${{ 晴: '☀晴', 曇: '☁曇', 雨: '☂雨', 雪: '❄雪' }[race.weather]} 馬場${BABA[race.baba]}</span></div>
-    <div class="whead"><span>馬番</span><span>馬名</span><span style="text-align:center">脚質</span><span style="text-align:center">調子</span><span style="text-align:right">人気</span><span style="text-align:right">${W_ODDS ? '単勝' : ''}</span></div>
+    <div class="whead"><span>馬番</span><span>馬名</span><span style="text-align:center">脚質</span><span style="text-align:center">調子</span><span style="text-align:right">人気</span><span style="text-align:right">${W_ODDS ? '倍率' : ''}</span></div>
     <div class="wrows">${rows}</div>
     <div class="wft"><div class="wtime" id="wTime"></div><div class="wbtns"><button data-w="pause" id="wPause"></button><button class="main" data-w="go">今すぐ発走</button></div></div>
     <div class="whist">${histHTML()}</div>`;
@@ -4414,8 +4438,8 @@ function watchResult() {
   wResult.innerHTML = `
     <div class="wt">${race.name}　結果</div>
     <div class="win"><span class="big" style="background:${WAKU[waku(w)]};color:${WAKU_TXT[waku(w)]}">${w + 1}</span>
-      <div class="wn"><i>1着</i><b>${runners[w].o.name}</b><span>${pop[w]}番人気${W_ODDS ? `　単勝 ${wOdds(w)}倍` : ''}　タイム ${fmt(t1)}</span></div></div>
-    <div class="wlist">${o.slice(1).map((h, k) => `<div><span class="pos">${k + 2}着</span>${badge(h)}<span>${runners[h].o.name}</span></div>`).join('')}</div>
+      <div class="wn"><i>1着</i><b>${runners[w].o.name}</b><em>${pop[w]}番人気${W_ODDS ? `　倍率 <strong>${wOdds(w)}倍</strong>` : ''}</em><span>タイム ${fmt(t1)}</span></div></div>
+    <div class="wlist">${o.slice(1).map((h, k) => `<div><span class="pos">${k + 2}着</span>${badge(h)}<span>${runners[h].o.name}</span><small>${pop[h]}人気${W_ODDS ? ` ${wOdds(h)}倍` : ''}</small></div>`).join('')}</div>
     <div class="wnext"><div class="wbtns"><button class="main" data-w="next">次のレースへ</button></div><span id="wAutoTxt">${W_AUTO ? '' : 'スペースキーでも進めます'}</span></div>`;
   wResult.style.display = 'flex';
 }
