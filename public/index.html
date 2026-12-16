@@ -4354,19 +4354,22 @@ function watchNewRace() {
   wResult.style.display = 'none';
   betSheet.classList.add('open'); renderCard(); refreshView();
 }
-// 倍率は小数点なしの2〜10倍。もとの強さから「払戻率80%なら何倍か」を出して縮め、
+// 倍率は小数点なしの2〜10倍。いちばん強い馬(1番人気)だけが2倍、残り7頭は3倍から1倍きざみで
+// ばらけて並ぶ(ふだんは3〜9倍、4レースに1回くらい3〜9のどれかを1つ飛ばして10倍の馬が出る)。
 // 着順の抽選もこの倍率どおりの確率(1/倍率の比)にそろえる(表示の倍率と勝ちやすさがずれないように)
+const W_TEN = 0.25;                                  // 10倍の馬が出るレースの割合
 let wOddsArr = [];
 function wSetOdds() {
-  const tot = wt.reduce((a, b) => a + b, 0);
-  // そのままだと大穴が何十倍にもなるので、対数で2〜10倍に縮めて整数に丸める(本命≒2〜4倍、大穴≒9〜10倍)
-  wOddsArr = wt.map(x => {
-    const raw = Math.max(1, 0.8 / (x / tot));
-    return Math.min(W_MAX, Math.max(W_MIN, Math.round(W_MIN + (W_MAX - W_MIN) * Math.log(raw) / Math.log(60))));
-  });
-  const prev = [...pop];
+  const order = [...Array(N_HORSE).keys()].sort((a, b) => wt[b] - wt[a] || pop[a] - pop[b]);   // 強い順
+  const vals = []; for (let o = W_MIN + 1; o <= W_MAX; o++) vals.push(o);                       // 3〜10
+  while (vals.length > N_HORSE - 1) {
+    if (vals[vals.length - 1] === W_MAX && Math.random() >= W_TEN) vals.pop();                    // ふだんは10倍なし
+    else vals.splice(Math.floor(Math.random() * (vals.length - 1)), 1);                            // 10倍ありの回は途中を1つ飛ばす
+  }
+  wOddsArr = [];
+  order.forEach((h, k) => wOddsArr[h] = k === 0 ? W_MIN : vals[k - 1]);
   wt = wOddsArr.map(o => 1 / o); WT = wt.reduce((a, b) => a + b, 0);
-  [...Array(N_HORSE).keys()].sort((a, b) => wOddsArr[a] - wOddsArr[b] || prev[a] - prev[b]).forEach((h, k) => pop[h] = k + 1);
+  order.forEach((h, k) => pop[h] = k + 1);
 }
 const wOdds = i => wOddsArr[i];
 function histHTML() {
