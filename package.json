@@ -1,0 +1,13 @@
+{
+  "name": "casino-keiba",
+  "version": "1.0.0",
+  "description": "ASO CASINO 競馬 観戦専用版（AsoDerbyのブロック馬3D競馬を流用、8頭立て）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
