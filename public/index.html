@@ -798,38 +798,87 @@ button.main{background:#2ecc71;color:#fff}
 #info .rname{font-size:16px}
 
 /* ===== 文化祭カジノ 観戦専用モード =====
-   画面の作りはAsoDerbyのまま(スマホは全画面、PCは中央の縦長カラム)。
-   本馬場の間は上に3D・下に出馬表(人気と倍率)、賭ける操作だけ外してある */
+   PCでも縦長の枠にせず画面いっぱいに3Dを映す(引き伸ばさず、3Dの縦横比を画面に合わせて広く映す)。
+   賭ける画面：上半分に3D(返し馬)、下半分を横いっぱいに使って8頭の人気と倍率を4×2で並べる。
+   レース中：画面の下の帯に8頭を今の順位順で並べる(名前・人気・倍率)。賭ける操作は外してある */
+body.watch #app{left:0;width:100vw;transform:none;box-shadow:none}
 body.watch #bar,body.watch #settle,body.watch #tickets,body.watch #pick,body.watch #stable,body.watch #login,body.watch #train{display:none!important}
-body.watch #hud .row .hn{flex:1}
-body.watch #hud .hp{font-size:.85em;opacity:.85;margin-left:6px}
-body.watch #hud .ho{font-weight:900;color:#ffd84d;min-width:30px;text-align:right}
-body.watch #focus .fo{color:#ffd84d;font-size:14px}
-body.watch #bet .ob{cursor:default;pointer-events:none}
-body.watch #bet .ob small{font-size:10px;margin-left:1px}
-body.watch #bet .money{font-size:14px}
+/* --- 賭ける画面(下半分) --- */
+body.watch #bet{top:50%;font-size:clamp(12px,1.05vw,22px)}
+body.watch #bet .bhd{padding:.5em 1.1em .35em}
+body.watch #bet .ttl{font-size:1.05em;margin-bottom:0;gap:.6em}
+body.watch #bet .ttl b{font-size:1.45em}
+body.watch #bet .money{font-size:1.6em}
 body.watch #bet .money.paused{color:#ff9f9f}
-body.watch #bet .whist{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:10px;opacity:.85;min-width:0}
-body.watch #bet .whist .num{width:18px;height:18px;line-height:18px;font-size:11px}
-body.watch #bet .bft .go{margin-left:auto;padding:7px 14px;font-size:13px;line-height:1.2}
-#wResult{display:none;position:fixed;inset:0;z-index:20;color:#fff;background:radial-gradient(ellipse at center,rgba(10,20,40,.78),rgba(5,10,20,.94));flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;box-sizing:border-box}
-#wResult .wt{font-size:16px;opacity:.9}
-#wResult .win{display:flex;align-items:center;gap:16px}
-#wResult .win .big{font-size:96px;font-weight:900;width:1.3em;height:1.3em;line-height:1.3em;text-align:center;border-radius:.16em;box-shadow:0 0 40px rgba(255,220,100,.55),inset 0 0 0 4px rgba(0,0,0,.25);flex:none}
-#wResult .win .wn{display:flex;flex-direction:column;gap:4px}
-#wResult .win .wn i{font-style:normal;font-size:22px;color:#ffd84d;font-weight:900}
-#wResult .win .wn b{font-size:28px}
-#wResult .win .wn em{font-style:normal;font-size:16px;font-weight:800}
+body.watch #bet .hint{font-size:.9em;margin:.15em 0 0;min-height:0}
+body.watch #bet .blist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.55em;padding:.55em 1.1em;overflow:hidden}
+body.watch #bet .row{border:1px solid rgba(255,255,255,.13);border-radius:.6em;padding:.45em .7em;gap:.7em;background:rgba(255,255,255,.035);min-height:0;cursor:pointer}
+body.watch #bet .row.fc{border-color:#ffd60a;background:rgba(255,214,10,.1)}
+body.watch #bet .row .num{font-size:2.1em;width:1.45em;height:1.45em;line-height:1.45em;border-radius:.2em;flex:none}
+body.watch #bet .nm{font-size:1.3em}
+body.watch #bet .nm small{font-size:.66em;gap:.3em;margin-top:.15em}
+body.watch #bet .sts{gap:.35em;margin-top:.25em}
+body.watch #bet .st{font-size:.72em;gap:.15em}
+body.watch #bet .rk{font-size:1em;line-height:1.45em;min-width:1.45em;padding:0 .2em}
+body.watch #bet .pp{width:auto;font-size:1.7em;flex:none}
+body.watch #bet .pp small{font-size:.5em}
+body.watch #bet .ob{min-width:0;padding:.25em .7em;border-radius:.4em;cursor:default;pointer-events:none;flex:none}
+body.watch #bet .ob b{font-size:2.5em;line-height:1.1}
+body.watch #bet .ob small{font-size:.45em;margin-left:.05em}
+body.watch #bet .bft{padding:.45em 1.1em;gap:.8em}
+body.watch #bet .bft button{font-size:1.05em;padding:.45em 1.1em}
+body.watch #bet .bft .go{margin-left:auto;padding:.45em 1.6em;font-size:1.15em;line-height:1.2}
+body.watch #bet .whist{display:flex;align-items:center;gap:.3em;flex-wrap:wrap;font-size:.9em;opacity:.9;min-width:0}
+body.watch #bet .whist .num{width:1.6em;height:1.6em;line-height:1.6em;font-size:1em}
+/* --- レース中の下の帯(順位・名前・人気・倍率) --- */
+body.watch #hud{left:0;right:0;top:auto;bottom:0;min-width:0;border-radius:0;padding:.5vw 1vw calc(.5vw + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,16,30,.72),rgba(8,16,30,.92));box-sizing:border-box}
+body.watch #hud .wband{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.5vw}
+body.watch #hud .wc{display:flex;align-items:center;gap:.5vw;padding:.35vw .5vw;border-radius:.5vw;background:rgba(255,255,255,.06);min-width:0}
+body.watch #hud .wc.top{background:rgba(255,214,10,.18);box-shadow:inset 0 0 0 1px rgba(255,214,10,.6)}
+body.watch #hud .wc .pos{font-size:clamp(12px,1.1vw,24px);font-weight:900;opacity:.9;width:auto;flex:none}
+body.watch #hud .wc .num{font-size:clamp(16px,1.9vw,40px);width:1.45em;height:1.45em;line-height:1.45em;border-radius:.2em;flex:none}
+body.watch #hud .wc div{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+body.watch #hud .wc .hn{font-size:clamp(11px,.95vw,20px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.watch #hud .wc .ho{font-size:clamp(11px,.95vw,20px);opacity:.9}
+body.watch #hud .wc .ho b{font-size:1.45em;color:#ffd84d;margin-left:.3em}
+body.watch #com{left:18vw;right:18vw;bottom:calc(max(5.4vw,62px) + 1.2vw)}
+body.watch #com .cl{font-size:clamp(14px,1.4vw,30px);padding:.45vw .9vw}
+body.watch #com .cl.old{font-size:clamp(12px,1.1vw,24px)}
+body.watch #info{right:1vw;top:1vw;padding:.6vw 1vw;border-radius:.8vw}
+body.watch #info .rname{font-size:clamp(15px,1.6vw,34px)}
+body.watch #info small{display:block;font-size:clamp(11px,1vw,22px);opacity:.85}
+body.watch #center{font-size:clamp(40px,6vw,120px)}
+body.watch #focus{left:1vw;top:1vw;font-size:clamp(13px,1.3vw,28px);padding:.5vw .9vw;gap:.5vw}
+body.watch #focus b{font-size:1.15em}
+body.watch #focus .fo{color:#ffd84d;font-size:1.3em}
+/* スマホなど縦長の画面では2列にして、出馬表はスクロール */
+@media (max-aspect-ratio:1/1){
+  body.watch #bet{font-size:13px}
+  body.watch #bet .blist{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;overflow-y:auto}
+  body.watch #hud .wband{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body.watch #hud .wc .num{font-size:16px}
+  body.watch #com{left:8px;right:8px;bottom:120px}
+}
+/* --- 結果画面 --- */
+#wResult{display:none;position:fixed;inset:0;z-index:20;color:#fff;background:radial-gradient(ellipse at center,rgba(10,20,40,.78),rgba(5,10,20,.94));flex-direction:column;align-items:center;justify-content:center;gap:1.2vw;padding:16px;box-sizing:border-box}
+#wResult .wt{font-size:clamp(16px,2vw,40px);opacity:.9}
+#wResult .win{display:flex;align-items:center;gap:2vw}
+#wResult .win .big{font-size:clamp(90px,13vw,260px);font-weight:900;width:1.3em;height:1.3em;line-height:1.3em;text-align:center;border-radius:.16em;box-shadow:0 0 50px rgba(255,220,100,.55),inset 0 0 0 4px rgba(0,0,0,.25);flex:none}
+#wResult .win .wn{display:flex;flex-direction:column;gap:.5vw}
+#wResult .win .wn i{font-style:normal;font-size:clamp(22px,2.8vw,56px);color:#ffd84d;font-weight:900}
+#wResult .win .wn b{font-size:clamp(28px,3.8vw,76px)}
+#wResult .win .wn em{font-style:normal;font-size:clamp(18px,2.2vw,44px);font-weight:800}
 #wResult .win .wn em strong{color:#ffd84d;font-size:1.3em}
-#wResult .win .wn span{font-size:13px;opacity:.9}
-#wResult .wlist{display:grid;grid-template-columns:repeat(2,auto);gap:6px 18px;font-size:15px;margin-top:6px}
-#wResult .wlist div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#wResult .win .wn span{font-size:clamp(13px,1.4vw,28px);opacity:.9}
+#wResult .wlist{display:grid;grid-template-columns:repeat(4,auto);gap:.6vw 2.2vw;font-size:clamp(15px,1.6vw,32px);margin-top:.6vw}
+#wResult .wlist div{display:flex;align-items:center;gap:.5vw;white-space:nowrap}
 #wResult .wlist .pos{opacity:.75;min-width:2.4em;text-align:right}
-#wResult .wlist .num{width:22px;height:22px;line-height:22px;font-size:13px}
-#wResult .wlist small{font-size:11px;opacity:.8}
-#wResult .wnext{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;opacity:.9}
-#wResult .wnext button{font:inherit;font-size:15px;font-weight:800;padding:9px 22px}
-#wHelp{display:none;position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.78);color:#fff;border-radius:8px;padding:6px 12px;font-size:11px;width:max-content;max-width:90%;text-align:center}
+#wResult .wlist .num{width:1.5em;height:1.5em;line-height:1.5em;font-size:1em}
+#wResult .wlist small{font-size:.7em;opacity:.8}
+#wResult .wnext{margin-top:1vw;display:flex;flex-direction:column;align-items:center;gap:.5vw;font-size:clamp(12px,1.1vw,22px);opacity:.9}
+#wResult .wnext button{font:inherit;font-size:clamp(15px,1.5vw,30px);font-weight:800;padding:.5em 1.4em}
+@media (max-aspect-ratio:1/1){ #wResult .wlist{grid-template-columns:repeat(2,auto)} }
+#wHelp{display:none;position:fixed;left:50%;top:1vw;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.78);color:#fff;border-radius:8px;padding:.5em 1em;font-size:clamp(11px,1vw,20px);width:max-content;max-width:90%;text-align:center}
 </style>
 </head>
 <body class="watch">
@@ -2288,7 +2337,8 @@ function updateHUD(dt, order, lead) {
   if (pv !== (pickEl.style.display === 'flex')) renderPicker();
   document.documentElement.style.setProperty('--pickH', pv ? '50px' : '0px');
   const wi = watchedHorse();
-  hud.innerHTML = list.slice(0, WATCH ? N_HORSE : 5).map((r, k) => `<div class="row ${r.i === wi ? 'watch' : ownedSlots[r.i] ? 'me' : ''}"><span class="pos">${k + 1}</span>${badge(r.i)}<span class="hn">${ownedSlots[r.i] ? '▼' : ''}${r.o.name}</span>${WATCH ? `<span class="hp">${pop[r.i]}人気</span>${W_ODDS ? `<span class="ho">${wOdds(r.i)}倍</span>` : ''}` : ''}</div>`).join('');
+  if (WATCH) hud.innerHTML = `<div class="wband">${list.slice(0, N_HORSE).map((r, k) => `<div class="wc ${k === 0 ? 'top' : ''}"><span class="pos">${k + 1}${r.done ? '着' : '位'}</span>${badge(r.i)}<div><span class="hn">${r.o.name}</span><span class="ho">${pop[r.i]}番人気${W_ODDS ? `<b>${wOdds(r.i)}倍</b>` : ''}</span></div></div>`).join('')}</div>`;
+  else hud.innerHTML = list.slice(0, 5).map((r, k) => `<div class="row ${r.i === wi ? 'watch' : ownedSlots[r.i] ? 'me' : ''}"><span class="pos">${k + 1}</span>${badge(r.i)}<span>${ownedSlots[r.i] ? '▼' : ''}${r.o.name}</span></div>`).join('');
   const rem = Math.max(0, D - lead.trav);
   info.innerHTML = `<b class="rname">${race.name || race.cls.n}</b>${WATCH ? `<small>${race.surface}${D}m ${{ 晴: '☀', 曇: '☁', 雨: '☂', 雪: '❄' }[race.weather]} ${BABA[race.baba]}</small>` : ''}`;
 }
@@ -3938,7 +3988,7 @@ function fitPanel() {
 function refreshView() {
   // 調教中は放牧地(detail)より調教ビューの高さを優先する(PCで下にすき間が出ないように)
   const detail = !trainOpen && stableOpen && stableView === 'detail' && stableEl.classList.contains('half');
-  const f = trainOpen ? 0.58 : betSheet.classList.contains('open') ? 0.42 : 1;
+  const f = trainOpen ? 0.58 : betSheet.classList.contains('open') ? (document.body.classList.contains('watch') ? 0.5 : 0.42) : 1;
   const hh = loginView ? innerHeight : trainOpen ? trainViewHeight() : detail ? pastureH() : Math.round(innerHeight * f);
   renderer.setSize(appW(), hh);
   // 厩舎の詳細では、上の固定メニューの下に放牧地の3Dを置く
@@ -4380,7 +4430,7 @@ function renderCard() {
   const rows = runners.map(r => { const i = r.i;
     return `<div class="row ${focusH === i ? 'fc' : ''}" data-row="${i}">
       ${badge(i)}<div class="nm">${r.o.name}<small>${styleTag(r.o.style)} ・ ${condIcon(i)} ${COND[cond[i]].n}</small><div class="sts">${statLine(i)}</div></div>
-      <div class="pp">${pop[i]}<small>人気</small></div>${W_ODDS ? `<div class="ob"><b>${wOdds(i)}<small>倍</small></b></div>` : ''}</div>`; }).join('');
+      <div class="pp">${pop[i]}<small>番人気</small></div>${W_ODDS ? `<div class="ob"><b>${wOdds(i)}<small>倍</small></b></div>` : ''}</div>`; }).join('');
   betSheet.innerHTML = `
   <div class="bhd">
     <div class="ttl"><b>${race.name}</b> ${race.surface}${D}m ${{ 晴: '☀', 曇: '☁', 雨: '☂', 雪: '❄' }[race.weather]}${BABA[race.baba]}<span class="money" id="wTime"></span></div>
@@ -4417,7 +4467,7 @@ function watchResult() {
     <div class="wt">${race.name}　結果</div>
     <div class="win"><span class="big" style="background:${WAKU[waku(w)]};color:${WAKU_TXT[waku(w)]}">${w + 1}</span>
       <div class="wn"><i>1着</i><b>${runners[w].o.name}</b><em>${pop[w]}番人気${W_ODDS ? `　倍率 <strong>${wOdds(w)}倍</strong>` : ''}</em><span>タイム ${fmt(t1)}</span></div></div>
-    <div class="wlist">${o.slice(1).map((h, k) => `<div><span class="pos">${k + 2}着</span>${badge(h)}<span>${runners[h].o.name}</span><small>${pop[h]}人気${W_ODDS ? ` ${wOdds(h)}倍` : ''}</small></div>`).join('')}</div>
+    <div class="wlist">${o.slice(1).map((h, k) => `<div><span class="pos">${k + 2}着</span>${badge(h)}<span>${runners[h].o.name}</span><small>${pop[h]}番人気${W_ODDS ? ` ${wOdds(h)}倍` : ''}</small></div>`).join('')}</div>
     <div class="wnext"><div class="wbtns"><button class="main" data-w="next">次のレースへ</button></div><span id="wAutoTxt">${W_AUTO ? '' : 'スペースキーでも進めます'}</span></div>`;
   wResult.style.display = 'flex';
 }
