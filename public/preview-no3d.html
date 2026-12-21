@@ -815,15 +815,15 @@ body.watch #bet .blist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)
 body.watch #bet .row{border:1px solid rgba(255,255,255,.13);border-radius:.6em;padding:.45em .7em;gap:.7em;background:rgba(255,255,255,.035);min-height:0;cursor:pointer}
 body.watch #bet .row.fc{border-color:#ffd60a;background:rgba(255,214,10,.1)}
 body.watch #bet .row .num{font-size:2.1em;width:1.45em;height:1.45em;line-height:1.45em;border-radius:.2em;flex:none}
-body.watch #bet .nm{font-size:1.3em}
+body.watch #bet .nm{font-size:1.2em}
 body.watch #bet .nm small{font-size:.66em;gap:.3em;margin-top:.15em}
-body.watch #bet .sts{gap:.35em;margin-top:.25em}
+body.watch #bet .sts{gap:.25em .35em;margin-top:.25em;flex-wrap:wrap}
 body.watch #bet .st{font-size:.72em;gap:.15em}
 body.watch #bet .rk{font-size:1em;line-height:1.45em;min-width:1.45em;padding:0 .2em}
-body.watch #bet .pp{width:auto;font-size:1.7em;flex:none}
+body.watch #bet .pp{width:auto;font-size:1.5em;flex:none}
 body.watch #bet .pp small{font-size:.5em}
 body.watch #bet .ob{min-width:0;padding:.25em .7em;border-radius:.4em;cursor:default;pointer-events:none;flex:none}
-body.watch #bet .ob b{font-size:2.5em;line-height:1.1}
+body.watch #bet .ob b{font-size:2.3em;line-height:1.1}
 body.watch #bet .ob small{font-size:.45em;margin-left:.05em}
 body.watch #bet .bft{padding:.45em 1.1em;gap:.8em}
 body.watch #bet .bft button{font-size:1.05em;padding:.45em 1.1em}
@@ -878,7 +878,7 @@ body.watch #focus .fo{color:#ffd84d;font-size:1.3em}
 #wResult .wnext{margin-top:1vw;display:flex;flex-direction:column;align-items:center;gap:.5vw;font-size:clamp(12px,1.1vw,22px);opacity:.9}
 #wResult .wnext button{font:inherit;font-size:clamp(15px,1.5vw,30px);font-weight:800;padding:.5em 1.4em}
 @media (max-aspect-ratio:1/1){ #wResult .wlist{grid-template-columns:repeat(2,auto)} }
-#wHelp{display:none;position:fixed;left:50%;top:1vw;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.78);color:#fff;border-radius:8px;padding:.5em 1em;font-size:clamp(11px,1vw,20px);width:max-content;max-width:90%;text-align:center}
+#wHelp{display:none;position:fixed;right:1vw;top:1vw;z-index:30;background:rgba(0,0,0,.78);color:#fff;border-radius:8px;padding:.5em 1em;font-size:clamp(11px,1vw,20px);width:max-content;max-width:90%;text-align:center}
 </style>
 </head>
 <body class="watch">
