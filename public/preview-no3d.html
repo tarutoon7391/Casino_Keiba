@@ -833,15 +833,15 @@ body.watch #bet .whist .num{width:1.6em;height:1.6em;line-height:1.6em;font-size
 /* --- レース中の下の帯(順位・名前・人気・倍率) --- */
 body.watch #hud{left:0;right:0;top:auto;bottom:0;min-width:0;border-radius:0;padding:.5vw 1vw calc(.5vw + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,16,30,.72),rgba(8,16,30,.92));box-sizing:border-box}
 body.watch #hud .wband{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.5vw}
-body.watch #hud .wc{display:flex;align-items:center;gap:.5vw;padding:.35vw .5vw;border-radius:.5vw;background:rgba(255,255,255,.06);min-width:0}
+body.watch #hud .wc{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:.45vw;row-gap:.1vw;padding:.35vw .55vw;border-radius:.5vw;background:rgba(255,255,255,.06);min-width:0}
 body.watch #hud .wc.top{background:rgba(255,214,10,.18);box-shadow:inset 0 0 0 1px rgba(255,214,10,.6)}
-body.watch #hud .wc .pos{font-size:clamp(12px,1.1vw,24px);font-weight:900;opacity:.9;width:auto;flex:none}
-body.watch #hud .wc .num{font-size:clamp(16px,1.9vw,40px);width:1.45em;height:1.45em;line-height:1.45em;border-radius:.2em;flex:none}
-body.watch #hud .wc div{display:flex;flex-direction:column;min-width:0;line-height:1.2}
-body.watch #hud .wc .hn{font-size:clamp(11px,.95vw,20px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.watch #hud .wc .ho{font-size:clamp(11px,.95vw,20px);opacity:.9}
-body.watch #hud .wc .ho b{font-size:1.45em;color:#ffd84d;margin-left:.3em}
-body.watch #com{left:18vw;right:18vw;bottom:calc(max(5.4vw,62px) + 1.2vw)}
+body.watch #hud .wc .pos{font-size:clamp(12px,1.05vw,24px);font-weight:900;opacity:.9;width:auto}
+body.watch #hud .wc .num{font-size:clamp(15px,1.7vw,36px);width:1.45em;height:1.45em;line-height:1.45em;border-radius:.2em}
+body.watch #hud .wc .od{justify-self:end;font-size:clamp(17px,2vw,42px);font-weight:900;color:#ffd84d;line-height:1}
+body.watch #hud .wc .od small{font-size:.55em;margin-left:.05em}
+body.watch #hud .wc .hn{grid-column:1/-1;font-size:clamp(11px,.95vw,20px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.watch #hud .wc .hp{grid-column:1/-1;font-size:clamp(10px,.8vw,17px);opacity:.85;line-height:1.1}
+body.watch #com{left:18vw;right:18vw;bottom:calc(max(7.6vw,96px) + 1.2vw)}
 body.watch #com .cl{font-size:clamp(14px,1.4vw,30px);padding:.45vw .9vw}
 body.watch #com .cl.old{font-size:clamp(12px,1.1vw,24px)}
 body.watch #info{right:1vw;top:1vw;padding:.6vw 1vw;border-radius:.8vw}
@@ -2339,7 +2339,7 @@ function updateHUD(dt, order, lead) {
   if (pv !== (pickEl.style.display === 'flex')) renderPicker();
   document.documentElement.style.setProperty('--pickH', pv ? '50px' : '0px');
   const wi = watchedHorse();
-  if (WATCH) hud.innerHTML = `<div class="wband">${list.slice(0, N_HORSE).map((r, k) => `<div class="wc ${k === 0 ? 'top' : ''}"><span class="pos">${k + 1}${r.done ? '着' : '位'}</span>${badge(r.i)}<div><span class="hn">${r.o.name}</span><span class="ho">${pop[r.i]}番人気${W_ODDS ? `<b>${wOdds(r.i)}倍</b>` : ''}</span></div></div>`).join('')}</div>`;
+  if (WATCH) hud.innerHTML = `<div class="wband">${list.slice(0, N_HORSE).map((r, k) => `<div class="wc ${k === 0 ? 'top' : ''}"><span class="pos">${k + 1}${r.done ? '着' : '位'}</span>${badge(r.i)}${W_ODDS ? `<b class="od">${wOdds(r.i)}<small>倍</small></b>` : '<span></span>'}<span class="hn">${r.o.name}</span><span class="hp">${pop[r.i]}番人気</span></div>`).join('')}</div>`;
   else hud.innerHTML = list.slice(0, 5).map((r, k) => `<div class="row ${r.i === wi ? 'watch' : ownedSlots[r.i] ? 'me' : ''}"><span class="pos">${k + 1}</span>${badge(r.i)}<span>${ownedSlots[r.i] ? '▼' : ''}${r.o.name}</span></div>`).join('');
   const rem = Math.max(0, D - lead.trav);
   info.innerHTML = `<b class="rname">${race.name || race.cls.n}</b>${WATCH ? `<small>${race.surface}${D}m ${{ 晴: '☀', 曇: '☁', 雨: '☂', 雪: '❄' }[race.weather]} ${BABA[race.baba]}</small>` : ''}`;
