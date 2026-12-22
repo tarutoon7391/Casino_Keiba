@@ -804,7 +804,7 @@ button.main{background:#2ecc71;color:#fff}
 body.watch #app{left:0;width:100vw;transform:none;box-shadow:none}
 body.watch #bar,body.watch #settle,body.watch #tickets,body.watch #pick,body.watch #stable,body.watch #login,body.watch #train{display:none!important}
 /* --- 賭ける画面(下半分) --- */
-body.watch #bet{top:50%;font-size:clamp(12px,1.05vw,22px)}
+body.watch #bet{top:62%;font-size:clamp(11px,min(1.05vw,1.85vh),22px)}
 body.watch #bet .bhd{padding:.5em 1.1em .35em}
 body.watch #bet .ttl{font-size:1.05em;margin-bottom:0;gap:.6em}
 body.watch #bet .ttl b{font-size:1.45em}
@@ -812,7 +812,7 @@ body.watch #bet .money{font-size:1.6em}
 body.watch #bet .money.paused{color:#ff9f9f}
 body.watch #bet .hint{font-size:.9em;margin:.15em 0 0;min-height:0}
 body.watch #bet .blist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.55em;padding:.55em 1.1em;overflow:hidden}
-body.watch #bet .row{border:1px solid rgba(255,255,255,.13);border-radius:.6em;padding:.45em .7em;gap:.7em;background:rgba(255,255,255,.035);min-height:0;cursor:pointer}
+body.watch #bet .row{border:1px solid rgba(255,255,255,.13);border-radius:.6em;padding:.3em .7em;gap:.7em;background:rgba(255,255,255,.035);min-height:0;cursor:pointer}
 body.watch #bet .row.fc{border-color:#ffd60a;background:rgba(255,214,10,.1)}
 body.watch #bet .row .num{font-size:2.1em;width:1.45em;height:1.45em;line-height:1.45em;border-radius:.2em;flex:none}
 body.watch #bet .nm{font-size:1.2em}
@@ -3996,7 +3996,7 @@ function fitPanel() {
 function refreshView() {
   // 調教中は放牧地(detail)より調教ビューの高さを優先する(PCで下にすき間が出ないように)
   const detail = !trainOpen && stableOpen && stableView === 'detail' && stableEl.classList.contains('half');
-  const f = trainOpen ? 0.58 : betSheet.classList.contains('open') ? (document.body.classList.contains('watch') ? 0.5 : 0.42) : 1;
+  const f = trainOpen ? 0.58 : betSheet.classList.contains('open') ? (document.body.classList.contains('watch') ? 0.62 : 0.42) : 1;
   const hh = loginView ? innerHeight : trainOpen ? trainViewHeight() : detail ? pastureH() : Math.round(innerHeight * f);
   renderer.setSize(appW(), hh);
   // 厩舎の詳細では、上の固定メニューの下に放牧地の3Dを置く
