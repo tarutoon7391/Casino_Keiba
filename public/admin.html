@@ -42,6 +42,22 @@ button:active:not(:disabled){transform:scale(.98)}
 .err{color:#ff9f9f;font-size:13px;min-height:18px}
 .note{font-size:12px;opacity:.65;margin-top:6px}
 #app{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.seg button{font-size:15px;padding:10px 6px;min-height:52px;line-height:1.25}
+.seg button small{display:block;font-size:11px;font-weight:600;opacity:.75}
+.seg button.on{background:#ffd84d;color:#111}
+.sprow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #22384f}
+.sprow .sn{flex:1;font-weight:800}
+.sprow .sn.s2{color:#ff9fd0}
+.sprow .sn.s1{color:#9fd8ff}
+.sprow button{min-height:44px;width:48px;padding:0;font-size:22px}
+.sprow .sv{width:52px;text-align:center;font-size:20px;font-weight:900}
+.sptot{font-size:13px;margin:8px 0 10px;opacity:.85}
+.sptot.full{color:#ffd84d;opacity:1}
+#spSend{width:100%}
+.stl{font-size:11px;font-weight:700;opacity:.75;flex:none}
+.stl.sp{color:#9fd8ff;opacity:1}
+.stl.sp2{color:#ff9fd0;opacity:1}
 </style>
 </head>
 <body>
@@ -69,6 +85,14 @@ button:active:not(:disabled){transform:scale(.98)}
     <button id="bAdd" disabled>＋30秒</button>
     <button class="warn" id="bStandby" disabled>待機画面に戻す</button>
     <button id="bNext" disabled>次のレースへ</button>
+  </div>
+  <div class="card" id="spCard">
+    <div class="ttl">特殊脚質（大逃げ・直線一気など）の出し方</div>
+    <div class="seg"><button id="spAuto">おまかせ<small>2レースに1回くらい1頭まじる</small></button><button id="spManual">頭数を決める<small>脚質ごとに何頭出すか</small></button></div>
+    <div id="spRows"></div>
+    <div class="note" id="spNow"></div>
+    <div class="note" id="spNote"></div>
+    <button class="main" id="spSend" style="margin-top:10px">この設定にする</button>
   </div>
   <div class="card" id="horsesCard" style="display:none">
     <div class="ttl" id="hTitle">出馬表</div>
@@ -119,8 +143,38 @@ button:active:not(:disabled){transform:scale(.98)}
   $('bNext').onclick = () => send('next');
   $('bStandby').onclick = () => { if (confirm('待機画面に戻しますか？レース中なら止まります')) send('standby'); };
 
+  // ---- 特殊脚質の設定 ----
+  const SP = ['大逃げ', '超大逃げ', 'まくり', '超まくり', '直線一気', '超直線一気'];
+  const MAXH = 8;
+  let sp = null, spDirty = false;
+  const spTotal = v => SP.reduce((a, k) => a + (v.n[k] || 0), 0);
+  const spText = v => v.mode !== 'manual' ? 'おまかせ（たまに出る）' : (SP.filter(k => v.n[k]).map(k => `${k}${v.n[k]}頭`).join('・') || '特殊脚質なし');
+  $('spAuto').onclick = () => { sp.mode = 'auto'; spDirty = true; renderSp(); };
+  $('spManual').onclick = () => { sp.mode = 'manual'; spDirty = true; renderSp(); };
+  $('spRows').onclick = e => {
+    const b = e.target.closest('button[data-k]'); if (!b || !sp) return;
+    const k = b.dataset.k, d = +b.dataset.d;
+    if (d > 0 && spTotal(sp) >= MAXH) return;
+    sp.n[k] = Math.max(0, Math.min(MAXH, (sp.n[k] || 0) + d)); sp.mode = 'manual'; spDirty = true; renderSp();
+  };
+  $('spSend').onclick = () => { if (!sp) return; sock.emit('sp', { mode: sp.mode, n: { ...sp.n } }); spDirty = false; renderSp(); };
+  function renderSp() {
+    const cur = st && st.sp ? st.sp : null;
+    if (!sp || (!spDirty && cur)) sp = cur ? { mode: cur.mode, n: { ...cur.n } } : { mode: 'auto', n: {} };
+    $('spAuto').classList.toggle('on', sp.mode !== 'manual'); $('spManual').classList.toggle('on', sp.mode === 'manual');
+    const tot = spTotal(sp), man = sp.mode === 'manual';
+    $('spRows').innerHTML = man ? SP.map(k => `<div class="sprow"><span class="sn ${k.startsWith('超') ? 's2' : 's1'}">${k}</span>
+      <button data-k="${k}" data-d="-1" ${sp.n[k] ? '' : 'disabled'}>−</button><span class="sv">${sp.n[k] || 0}頭</span><button data-k="${k}" data-d="1" ${tot >= MAXH ? 'disabled' : ''}>＋</button></div>`).join('')
+      + `<div class="sptot ${tot >= MAXH ? 'full' : ''}">合計 ${tot}頭 / ${MAXH}頭（残り${MAXH - tot}頭は逃げ・先行・差し・追込）</div>` : '';
+    const ph = st && screens ? st.phase : '';
+    $('spNow').textContent = cur && screens ? `観戦画面の今の設定：${spText(cur)}` : '';
+    $('spNote').textContent = spDirty ? (ph === 'card' ? '出馬表の間に変えると、今のレースの脚質も引き直します' : '次のレースから反映されます') + '（「この設定にする」を押すと決まります）' : '';
+    $('spSend').disabled = !spDirty || !screens;
+  }
+
   function render() {
     if (!authed) return;
+    renderSp();
     $('screens').textContent = screens ? `観戦画面 ${screens}台とつながっています` : '観戦画面がつながっていません（PCで観戦画面を開いてください）';
     const ph = st && screens ? st.phase : '';
     $('phase').textContent = ph ? PHASE[ph] || ph : '観戦画面を待っています';
@@ -147,7 +201,7 @@ button:active:not(:disabled){transform:scale(.98)}
       $('hTitle').textContent = ph === 'result' ? '着順' : ph === 'race' ? '今の順位' : '出馬表（人気・倍率）';
       $('horses').innerHTML = ord.map((n, k) => { const h = st.horses[n - 1]; if (!h) return '';
         const pos = ph === 'result' ? `${k + 1}着` : ph === 'race' ? `${k + 1}位` : '';
-        return `<div class="h ${ph === 'result' && k === 0 ? 'win' : ''}">${pos ? `<span class="pos">${pos}</span>` : ''}${badge(h.n)}<span class="nm">${esc(h.name)}</span><span class="pp">${esc(h.pop)}番人気</span>${h.odds != null ? `<span class="od">${esc(h.odds)}倍</span>` : ''}</div>`; }).join('');
+        return `<div class="h ${ph === 'result' && k === 0 ? 'win' : ''}">${pos ? `<span class="pos">${pos}</span>` : ''}${badge(h.n)}<span class="nm">${esc(h.name)}</span>${h.style ? `<span class="stl ${SP.includes(h.style) ? (h.style.startsWith('超') ? 'sp2' : 'sp') : ''}">${esc(h.style)}</span>` : ''}<span class="pp">${esc(h.pop)}番人気</span>${h.odds != null ? `<span class="od">${esc(h.odds)}倍</span>` : ''}</div>`; }).join('');
     } else hc.style.display = 'none';
     const hist = st && st.hist ? st.hist : [];
     $('histCard').style.display = hist.length ? 'block' : 'none';

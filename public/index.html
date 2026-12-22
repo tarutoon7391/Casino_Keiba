@@ -2148,8 +2148,11 @@ const STYLE_W = { '逃げ': 1, '先行': 1.4, '差し': 1.4, '追込': 1, '大�
   '超大逃げ': 0.15, '超まくり': 0.15, '超直線一気': 0.15 };
 const STYLE_MAX = { '大逃げ': 3, '超大逃げ': 1, '超まくり': 1, '超直線一気': 1 };
 function assignStyles() {
-  // NPCは通常4脚質だけ(特殊脚質はプレイヤーの馬だけが使える)。4脚質とも必ず1頭以上
-  const names = ['逃げ', '先行', '差し', '追込'], list = [...names];
+  // NPCは通常4脚質。観戦版はスマホの管理画面の設定で特殊脚質(大逃げ・直線一気など)をまぜる(wSpecials)
+  // 残りの枠には4脚質を入れ、入る枠があれば4脚質とも1頭以上
+  const names = ['逃げ', '先行', '差し', '追込'];
+  const sp = WATCH ? wSpecials().slice(0, N_HORSE) : [];
+  const list = [...sp, ...shuffle([...names]).slice(0, Math.max(0, N_HORSE - sp.length))];
   while (list.length < N_HORSE) {
     const cand = names.filter(n => !STYLE_MAX[n] || list.filter(x => x === n).length < STYLE_MAX[n]);
     let x = Math.random() * cand.reduce((a, n) => a + STYLE_W[n], 0), k = 0;
@@ -4533,12 +4536,43 @@ function watchStandby() {
   wStandby.style.display = 'flex'; wSend(true);
 }
 function watchBegin() { if (wPhase !== 'standby') return; wStandby.style.display = 'none'; watchNewRace(); }
+// ---- 特殊脚質の出し方(スマホの管理画面で変える。観戦画面のPCごとに保存) ----
+// auto  : おまかせ。2レースに1回くらい特殊脚質の馬が1頭(たまに2頭)まじる
+// manual: 脚質ごとに何頭出すかを決める(合計は8頭まで。残りは逃げ・先行・差し・追込)
+const W_SP_LIST = ['大逃げ', '超大逃げ', 'まくり', '超まくり', '直線一気', '超直線一気'];
+const W_SP_AUTO = { '大逃げ': 0.17, '超大逃げ': 0.04, 'まくり': 0.12, '超まくり': 0.04, '直線一気': 0.17, '超直線一気': 0.04 };
+const W_SP_KEY = 'casino_keiba_sp';
+function wSpClean(s) {
+  const n = {}; let tot = 0;
+  for (const k of W_SP_LIST) {
+    let v = Math.floor(+((s && s.n) || {})[k] || 0); v = Math.max(0, Math.min(N_HORSE - tot, v || 0));
+    n[k] = v; tot += v;
+  }
+  return { mode: s && s.mode === 'manual' ? 'manual' : 'auto', n };
+}
+let wSp = wSpClean(null);
+try { const s = JSON.parse(localStorage.getItem(W_SP_KEY) || 'null'); if (s && typeof s === 'object') wSp = wSpClean(s); } catch (e) {}
+function wSpecials() {
+  if (wSp.mode === 'manual') return W_SP_LIST.flatMap(k => Array(wSp.n[k] || 0).fill(k));
+  const out = [];
+  for (const k of shuffle([...W_SP_LIST])) if (out.length < 2 && Math.random() < W_SP_AUTO[k]) out.push(k);
+  return out;
+}
+// 管理画面から設定が届いたとき。出馬表(賭ける時間)の間なら今のレースの脚質も引き直す。それ以外は次のレースから
+function wSetSp(s) {
+  if (!s || typeof s !== 'object') return;
+  wSp = wSpClean(s);
+  try { localStorage.setItem(W_SP_KEY, JSON.stringify(wSp)); } catch (e) {}
+  if (wPhase === 'card') { assignStyles(); renderCard(); updateFocusLabel(); }
+  wSend(true);
+}
 // ---- スマホの管理画面からの遠隔操作(socket.io) ----
 let wSock = null, wSendT = 0;
 function wState() {
   const st = { phase: wPhase, raceNo, name: race.name || '', info: race.name ? `${race.surface}${D}m ${{ 晴: '☀', 曇: '☁', 雨: '☂', 雪: '❄' }[race.weather] || ''}${BABA[race.baba] || ''}` : '',
     left: Math.max(0, Math.ceil(wLeft)), paused: wPaused, state,
-    horses: runners.map(r => ({ n: r.i + 1, name: r.o.name, pop: pop[r.i], odds: W_ODDS ? wOdds(r.i) : null })),
+    horses: runners.map(r => ({ n: r.i + 1, name: r.o.name, style: r.o.style, pop: pop[r.i], odds: W_ODDS ? wOdds(r.i) : null })),
+    sp: wSp,
     order: (wPhase === 'race' || wPhase === 'result') ? curOrder.map(i => i + 1) : [],
     result: wPhase === 'result' ? finish.map(r => r.i + 1) : [],
     hist: wHist.slice(-10).map(h => h.n), at: Date.now() };
@@ -4560,6 +4594,7 @@ function wConnect() {
   wSock = io();
   wSock.on('connect', () => { wSock.emit('hello', 'screen'); wSend(true); const c = document.getElementById('wConn'); if (c) c.textContent = '管理画面とつながっています'; });
   wSock.on('cmd', wCmd);
+  wSock.on('sp', wSetSp);
   return true;
 }
 function watchBoot() {

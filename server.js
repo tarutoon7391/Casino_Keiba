@@ -10,6 +10,7 @@ const PORT = process.env.PORT || 3000;
 // 管理画面の合言葉。Railwayの変数 ADMIN_KEY で決める(未設定なら 0000)
 const ADMIN_KEY = String(process.env.ADMIN_KEY || '0000');
 const CMDS = new Set(['begin', 'go', 'pause', 'resume', 'add30', 'next', 'standby']);
+const SP_STYLES = ['大逃げ', '超大逃げ', 'まくり', '超まくり', '直線一気', '超直線一気'];
 
 const app = express();
 app.use(express.static(path.join(__dirname, 'public'), {
@@ -31,6 +32,13 @@ io.on('connection', s => {
     if (typeof cb === 'function') cb(ok);
   });
   s.on('cmd', c => { if (s.data.admin && CMDS.has(c)) io.to('screen').emit('cmd', c); });
+  // 特殊脚質の出し方(おまかせ／脚質ごとの頭数)。中身の確認は観戦画面側(wSpClean)でもう一度する
+  s.on('sp', v => {
+    if (!s.data.admin || !v || typeof v !== 'object') return;
+    const n = {};
+    for (const k of SP_STYLES) n[k] = Math.max(0, Math.min(8, Math.floor(+((v.n || {})[k]) || 0)));
+    io.to('screen').emit('sp', { mode: v.mode === 'manual' ? 'manual' : 'auto', n });
+  });
   s.on('disconnect', () => { if (s.data.screen) setTimeout(sendScreens, 50); });
 });
 
