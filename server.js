@@ -1,4 +1,4 @@
-// ASO CASINO 競馬 観戦専用版サーバー
+// ASO市楽座 競馬 観戦専用版サーバー
 // public/ の中身(観戦画面 index.html と スマホ用の管理画面 admin.html)を配り、
 // 管理画面からの操作を観戦画面へ中継する(socket.io)。ログイン・ランキング・対戦はなし
 const express = require('express');
@@ -34,4 +34,4 @@ io.on('connection', s => {
   s.on('disconnect', () => { if (s.data.screen) setTimeout(sendScreens, 50); });
 });
 
-server.listen(PORT, () => console.log(`ASO CASINO 競馬 http://localhost:${PORT}  (管理画面 /admin.html)`));
+server.listen(PORT, () => console.log(`ASO市楽座 競馬 http://localhost:${PORT}  (管理画面 /admin.html)`));

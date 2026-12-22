@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ASO CASINO 競馬</title>
+<title>ASO市楽座 競馬</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ASO競馬">
@@ -4387,7 +4387,7 @@ const W_AUTO = Math.max(0, wNum('auto', 0));
 const W_ODDS = wNum('odds', 1) !== 0;
 const W_MIN = 2, W_MAX = 10;                       // 倍率の範囲(整数)
 const W_DIST = Math.min(3600, Math.max(1000, wNum('dist', 1200)));
-const W_NAMES = ['ASO CASINOカップ', '北九州ステークス', '小倉スプリント', 'ジャックポット賞', 'ロイヤルフラッシュ賞', 'ブラックジャック特別', 'バカラ記念', 'ルーレットカップ',
+const W_NAMES = ['ASO市楽座カップ', '北九州ステークス', '小倉スプリント', 'ジャックポット賞', 'ロイヤルフラッシュ賞', 'ブラックジャック特別', 'バカラ記念', 'ルーレットカップ',
   'フルハウスステークス', 'エースハイ賞', 'ダブルダウン特別', 'ストレートフラッシュ杯'];
 const W_HIST_KEY = 'casino_keiba_hist';
 const wResult = document.getElementById('wResult'), wHelp = document.getElementById('wHelp');
@@ -4533,7 +4533,7 @@ function watchStandby() {
   wPhase = 'standby'; wPaused = false;
   betSheet.classList.remove('open'); wResult.style.display = 'none';
   resetRace(); startPaddock(); refreshView();
-  wStandby.innerHTML = `<div class="t">ASO CASINO <b>競馬</b></div><div class="s">まもなく開始します</div>
+  wStandby.innerHTML = `<div class="t">ASO市楽座 <b>競馬</b></div><div class="s">まもなく開始します</div>
     ${wHist.length ? `<div class="h">${histHTML()}</div>` : ''}<div class="c" id="wConn"></div>`;
   wStandby.style.display = 'flex'; wSend(true);
 }
