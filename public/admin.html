@@ -85,7 +85,7 @@ button:active:not(:disabled){transform:scale(.98)}
 {
   const $ = id => document.getElementById(id);
   // 枠の色(観戦画面と同じ)
-  const WAKU = ['#ffffff', '#222222', '#e53935', '#1e66d0', '#f7d117', '#2e9d4a', '#f39c12', '#f48fb1'];
+  const WAKU = ['#ffffff', '#7b3fc4', '#e53935', '#1e66d0', '#f7d117', '#2e9d4a', '#7a4a24', '#f48fb1'];   // 2番=紫、7番=茶色
   const WAKU_TXT = ['#111', '#fff', '#fff', '#fff', '#111', '#fff', '#fff', '#111'];
   const badge = n => `<span class="n" style="background:${WAKU[(n - 1) % 8]};color:${WAKU_TXT[(n - 1) % 8]}">${n}</span>`;
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
