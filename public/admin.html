@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1824">
+<title>ASO CASINO 競馬 管理画面</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#0d1824;color:#fff;font:15px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
+h1{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h1 b{color:#ffd84d}
+.conn{margin-left:auto;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#3a2a2a;color:#ffb3b3}
+.conn.ok{background:#1f3a2a;color:#9fe0b4}
+.card{background:#152536;border-radius:14px;padding:14px;margin-bottom:12px}
+.phase{font-size:13px;opacity:.75}
+.race{font-size:20px;font-weight:800;margin:2px 0}
+.info{font-size:13px;opacity:.8}
+.big{font-size:44px;font-weight:900;color:#ffd84d;line-height:1.1;margin-top:6px}
+.big small{font-size:16px;color:#fff;opacity:.8;margin-left:4px}
+.big.paused{color:#ff9f9f}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-size:17px;font-weight:800;border:0;border-radius:12px;padding:16px 10px;background:#2a3d52;color:#fff;min-height:56px;cursor:pointer}
+button.main{background:#2ecc71;grid-column:1/-1;font-size:20px;min-height:64px}
+button.warn{background:#5a3540}
+button:disabled{opacity:.3}
+button:active:not(:disabled){transform:scale(.98)}
+.list{display:grid;gap:6px}
+.h{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:#1b2f44}
+.h.win{background:#4a3f15}
+.n{width:30px;height:30px;line-height:30px;text-align:center;border-radius:6px;font-weight:900;flex:none}
+.nm{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp{font-size:12px;opacity:.8;flex:none}
+.od{font-weight:900;color:#ffd84d;font-size:18px;min-width:44px;text-align:right;flex:none}
+.pos{font-size:12px;font-weight:800;opacity:.8;width:30px;flex:none}
+.ttl{font-size:13px;opacity:.75;margin:0 0 8px}
+.hist{display:flex;gap:5px;flex-wrap:wrap}
+.hist .n{width:26px;height:26px;line-height:26px;font-size:13px}
+#login{max-width:420px}
+#login input{width:100%;font:inherit;font-size:22px;padding:12px;border-radius:10px;border:1px solid #33506e;background:#0d1824;color:#fff;margin:8px 0 10px;text-align:center;letter-spacing:.2em}
+.err{color:#ff9f9f;font-size:13px;min-height:18px}
+.note{font-size:12px;opacity:.65;margin-top:6px}
+#app{display:none}
+</style>
+</head>
+<body>
+<h1>ASO CASINO <b>競馬</b> 管理画面<span class="conn" id="conn">つながっていません</span></h1>
+
+<div class="card" id="login">
+  <div>管理用の合言葉を入れてください</div>
+  <input id="key" inputmode="numeric" autocomplete="off" placeholder="合言葉">
+  <div class="err" id="err"></div>
+  <button class="main" id="enter" style="width:100%">入る</button>
+  <div class="note">この画面から、PCの観戦画面の開始・発走・次のレースを操作します。</div>
+</div>
+
+<div id="app">
+  <div class="card">
+    <div class="phase" id="phase">観戦画面を待っています</div>
+    <div class="race" id="race"></div>
+    <div class="info" id="info"></div>
+    <div class="big" id="big"></div>
+    <div class="note" id="screens"></div>
+  </div>
+  <div class="card btns">
+    <button class="main" id="bMain" disabled>観戦を開始</button>
+    <button id="bPause" disabled>一時停止</button>
+    <button id="bAdd" disabled>＋30秒</button>
+    <button class="warn" id="bStandby" disabled>待機画面に戻す</button>
+    <button id="bNext" disabled>次のレースへ</button>
+  </div>
+  <div class="card" id="horsesCard" style="display:none">
+    <div class="ttl" id="hTitle">出馬表</div>
+    <div class="list" id="horses"></div>
+  </div>
+  <div class="card" id="histCard" style="display:none">
+    <div class="ttl">これまでの1着</div>
+    <div class="hist" id="hist"></div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  // 枠の色(観戦画面と同じ)
+  const WAKU = ['#ffffff', '#222222', '#e53935', '#1e66d0', '#f7d117', '#2e9d4a', '#f39c12', '#f48fb1'];
+  const WAKU_TXT = ['#111', '#fff', '#fff', '#fff', '#111', '#fff', '#fff', '#111'];
+  const badge = n => `<span class="n" style="background:${WAKU[(n - 1) % 8]};color:${WAKU_TXT[(n - 1) % 8]}">${n}</span>`;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PHASE = { standby: '待機画面（まもなく開始）', card: '賭ける時間（出馬表）', race: 'レース中', result: '結果発表' };
+  const KEY = 'casino_keiba_admin_key';
+  let st = null, authed = false, screens = 0;
+  const sock = io();
+
+  function login(key) {
+    sock.emit('admin', key, ok => {
+      if (ok) { authed = true; try { localStorage.setItem(KEY, key); } catch (e) {} $('login').style.display = 'none'; $('app').style.display = 'block'; render(); }
+      else { $('err').textContent = '合言葉がちがいます'; $('login').style.display = 'block'; $('app').style.display = 'none'; }
+    });
+  }
+  $('enter').onclick = () => { $('err').textContent = ''; login($('key').value.trim()); };
+  $('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('enter').click(); });
+
+  sock.on('connect', () => {
+    $('conn').textContent = 'つながりました'; $('conn').classList.add('ok');
+    let k = ''; try { k = localStorage.getItem(KEY) || ''; } catch (e) {}
+    if (k) { $('key').value = k; login(k); }
+  });
+  sock.on('disconnect', () => { $('conn').textContent = 'つながっていません'; $('conn').classList.remove('ok'); });
+  sock.on('screens', n => { screens = n; render(); });
+  sock.on('state', s => { st = s; render(); });
+
+  const send = c => sock.emit('cmd', c);
+  $('bMain').onclick = () => { if (!st) return; send(st.phase === 'standby' ? 'begin' : st.phase === 'card' ? 'go' : st.phase === 'result' ? 'next' : ''); };
+  $('bPause').onclick = () => { if (st && st.phase === 'card') send(st.paused ? 'resume' : 'pause'); };
+  $('bAdd').onclick = () => send('add30');
+  $('bNext').onclick = () => send('next');
+  $('bStandby').onclick = () => { if (confirm('待機画面に戻しますか？レース中なら止まります')) send('standby'); };
+
+  function render() {
+    if (!authed) return;
+    $('screens').textContent = screens ? `観戦画面 ${screens}台とつながっています` : '観戦画面がつながっていません（PCで観戦画面を開いてください）';
+    const ph = st && screens ? st.phase : '';
+    $('phase').textContent = ph ? PHASE[ph] || ph : '観戦画面を待っています';
+    $('race').textContent = ph && ph !== 'standby' ? st.name : '';
+    $('info').textContent = ph && ph !== 'standby' ? st.info : '';
+    const big = $('big');
+    big.className = 'big';
+    if (ph === 'card') { big.innerHTML = `${st.left}<small>秒で発走${st.paused ? '（一時停止中）' : ''}</small>`; if (st.paused) big.classList.add('paused'); }
+    else if (ph === 'result' && st.result.length) { const w = st.horses[st.result[0] - 1]; big.innerHTML = `${st.result[0]}番<small>${esc(w ? w.name : '')} が1着</small>`; }
+    else big.innerHTML = '';
+    // ボタン
+    const main = $('bMain');
+    main.textContent = ph === 'standby' ? '観戦を開始' : ph === 'card' ? '今すぐ発走' : ph === 'result' ? '次のレースへ' : ph === 'race' ? 'レース中…' : '観戦を開始';
+    main.disabled = !(ph === 'standby' || ph === 'card' || ph === 'result');
+    $('bPause').disabled = ph !== 'card'; $('bPause').textContent = st && st.paused && ph === 'card' ? '再開' : '一時停止';
+    $('bAdd').disabled = ph !== 'card';
+    $('bNext').disabled = ph !== 'result';
+    $('bStandby').disabled = !ph || ph === 'standby';
+    // 出馬表 / レース中の順位 / 結果
+    const hc = $('horsesCard');
+    if (ph && ph !== 'standby' && st.horses.length) {
+      hc.style.display = 'block';
+      const ord = ph === 'result' && st.result.length ? st.result : ph === 'race' && st.order.length ? st.order : st.horses.map(h => h.n);
+      $('hTitle').textContent = ph === 'result' ? '着順' : ph === 'race' ? '今の順位' : '出馬表（人気・倍率）';
+      $('horses').innerHTML = ord.map((n, k) => { const h = st.horses[n - 1]; if (!h) return '';
+        const pos = ph === 'result' ? `${k + 1}着` : ph === 'race' ? `${k + 1}位` : '';
+        return `<div class="h ${ph === 'result' && k === 0 ? 'win' : ''}">${pos ? `<span class="pos">${pos}</span>` : ''}${badge(h.n)}<span class="nm">${esc(h.name)}</span><span class="pp">${esc(h.pop)}番人気</span>${h.odds != null ? `<span class="od">${esc(h.odds)}倍</span>` : ''}</div>`; }).join('');
+    } else hc.style.display = 'none';
+    const hist = st && st.hist ? st.hist : [];
+    $('histCard').style.display = hist.length ? 'block' : 'none';
+    $('hist').innerHTML = hist.map(n => badge(+n)).join('');
+  }
+}
+</script>
+</body>
+</html>
