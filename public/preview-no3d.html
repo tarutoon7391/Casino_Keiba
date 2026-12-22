@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ASO CASINO 競馬（3Dなしの確認用）</title>
+<title>ASO市楽座 競馬（3Dなしの確認用）</title>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -804,7 +804,7 @@ button.main{background:#2ecc71;color:#fff}
 body.watch #app{left:0;width:100vw;transform:none;box-shadow:none}
 body.watch #bar,body.watch #settle,body.watch #tickets,body.watch #pick,body.watch #stable,body.watch #login,body.watch #train{display:none!important}
 /* --- 賭ける画面(下半分) --- */
-body.watch #bet{top:50%;font-size:clamp(12px,1.05vw,22px)}
+body.watch #bet{top:62%;font-size:clamp(11px,min(1.05vw,1.85vh),22px)}
 body.watch #bet .bhd{padding:.5em 1.1em .35em}
 body.watch #bet .ttl{font-size:1.05em;margin-bottom:0;gap:.6em}
 body.watch #bet .ttl b{font-size:1.45em}
@@ -812,7 +812,7 @@ body.watch #bet .money{font-size:1.6em}
 body.watch #bet .money.paused{color:#ff9f9f}
 body.watch #bet .hint{font-size:.9em;margin:.15em 0 0;min-height:0}
 body.watch #bet .blist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.55em;padding:.55em 1.1em;overflow:hidden}
-body.watch #bet .row{border:1px solid rgba(255,255,255,.13);border-radius:.6em;padding:.45em .7em;gap:.7em;background:rgba(255,255,255,.035);min-height:0;cursor:pointer}
+body.watch #bet .row{border:1px solid rgba(255,255,255,.13);border-radius:.6em;padding:.3em .7em;gap:.7em;background:rgba(255,255,255,.035);min-height:0;cursor:pointer}
 body.watch #bet .row.fc{border-color:#ffd60a;background:rgba(255,214,10,.1)}
 body.watch #bet .row .num{font-size:2.1em;width:1.45em;height:1.45em;line-height:1.45em;border-radius:.2em;flex:none}
 body.watch #bet .nm{font-size:1.2em}
@@ -878,6 +878,13 @@ body.watch #focus .fo{color:#ffd84d;font-size:1.3em}
 #wResult .wnext{margin-top:1vw;display:flex;flex-direction:column;align-items:center;gap:.5vw;font-size:clamp(12px,1.1vw,22px);opacity:.9}
 #wResult .wnext button{font:inherit;font-size:clamp(15px,1.5vw,30px);font-weight:800;padding:.5em 1.4em}
 @media (max-aspect-ratio:1/1){ #wResult .wlist{grid-template-columns:repeat(2,auto)} }
+#wStandby{display:none;position:fixed;inset:0;z-index:25;color:#fff;background:radial-gradient(ellipse at center,rgba(12,40,24,.88),rgba(4,12,8,.97));flex-direction:column;align-items:center;justify-content:center;gap:1.6vw;text-align:center}
+#wStandby .t{font-size:clamp(36px,6vw,120px);font-weight:900;letter-spacing:.05em;text-shadow:0 0 30px rgba(255,214,77,.5)}
+#wStandby .t b{color:#ffd84d}
+#wStandby .s{font-size:clamp(18px,2.4vw,48px);font-weight:800;opacity:.92}
+#wStandby .h{display:flex;align-items:center;gap:.5vw;font-size:clamp(13px,1.2vw,24px);opacity:.85}
+#wStandby .h .num{width:1.6em;height:1.6em;line-height:1.6em;font-size:1em}
+#wStandby .c{position:absolute;bottom:2vw;font-size:clamp(11px,1vw,20px);opacity:.6}
 #wHelp{display:none;position:fixed;right:1vw;top:1vw;z-index:30;background:rgba(0,0,0,.78);color:#fff;border-radius:8px;padding:.5em 1em;font-size:clamp(11px,1vw,20px);width:max-content;max-width:90%;text-align:center}
 </style>
 </head>
@@ -897,7 +904,7 @@ body.watch #focus .fo{color:#ffd84d;font-size:1.3em}
 <div id="train"></div>
 <div id="settle" class="sheet"></div>
 
-<div id="wResult"></div>
+<div id="wResult"></div><div id="wStandby"></div>
 <div id="wHelp"></div>
 <div id="bar">
   <button data-cam="jockey" class="cam">騎乗</button>
@@ -912,6 +919,7 @@ body.watch #focus .fo{color:#ffd84d;font-size:1.3em}
   <button id="spdBtn">1x</button>
   <span class="hostop">🎮 ホストが操作中</span>
 </div>
+<script src="/socket.io/socket.io.js" onerror="window.__noSock=1"></script>
 <script src="three.min.js"></script>
 <script>
 // ================= コース定義 =================
@@ -937,7 +945,7 @@ function tp(s, d) {
 // ================= 基本セットアップ =================
 const appEl = document.getElementById('app');
 const appW = () => appEl.clientWidth || innerWidth;          // PCでは中央カラムの幅、スマホでは画面幅
-// ※スクショ確認用の写し：3D(WebGL)が使えないブラウザでも画面のHTML部分だけ見られるよう、描画をダミーにしている。本番(main)はこの変更なし
+// ※スクショ確認用の写し：描画だけダミー。本番(main)はこの変更なし
 const renderer = { domElement: document.createElement('canvas'), shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 },
   setPixelRatio() {}, setSize(w, h) { this.domElement.width = w; this.domElement.height = h; this.domElement.style.width = w + 'px'; this.domElement.style.height = h + 'px'; }, render() {} };
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -1358,7 +1366,7 @@ class Horse {
 }
 
 // ================= 出走馬 =================
-const WAKU = ['#ffffff', '#222222', '#e53935', '#1e66d0', '#f7d117', '#2e9d4a', '#f39c12', '#f48fb1'];
+const WAKU = ['#ffffff', '#7b3fc4', '#e53935', '#1e66d0', '#f7d117', '#2e9d4a', '#7a4a24', '#f48fb1'];   // 2番=紫、7番=茶色
 const WAKU_TXT = ['#111', '#fff', '#fff', '#fff', '#111', '#fff', '#fff', '#111'];
 const DATA = [
   { name: 'ホシノカケラ',   style: '逃げ', coat: 0x7a4a26, mane: 0x2a1a10, silk: 0xd62828, socks: ['LH'], blaze: true },
@@ -2271,7 +2279,7 @@ function paddockStep(dt) {
 }
 const focusEl = document.getElementById('focus');
 function updateFocusLabel() {
-  if (state !== 'paddock') { focusEl.style.display = 'none'; return; }
+  if (state !== 'paddock' || (WATCH && wPhase !== 'card')) { focusEl.style.display = 'none'; return; }   // 観戦版は待機画面では出さない
   const r = runners[focusH];
   focusEl.style.display = 'flex';
   focusEl.innerHTML = `${badge(focusH)}<b>${r.o.name}</b><span>${styleTag(r.o.style)}</span>${condIcon(focusH)}<span>${pop[focusH]}番人気</span>${WATCH && W_ODDS ? `<b class="fo">${wOdds(focusH)}倍</b>` : ''}`;
@@ -3990,7 +3998,7 @@ function fitPanel() {
 function refreshView() {
   // 調教中は放牧地(detail)より調教ビューの高さを優先する(PCで下にすき間が出ないように)
   const detail = !trainOpen && stableOpen && stableView === 'detail' && stableEl.classList.contains('half');
-  const f = trainOpen ? 0.58 : betSheet.classList.contains('open') ? (document.body.classList.contains('watch') ? 0.5 : 0.42) : 1;
+  const f = trainOpen ? 0.58 : betSheet.classList.contains('open') ? (document.body.classList.contains('watch') ? 0.62 : 0.42) : 1;
   const hh = loginView ? innerHeight : trainOpen ? trainViewHeight() : detail ? pastureH() : Math.round(innerHeight * f);
   renderer.setSize(appW(), hh);
   // 厩舎の詳細では、上の固定メニューの下に放牧地の3Dを置く
@@ -4376,7 +4384,7 @@ const W_AUTO = Math.max(0, wNum('auto', 0));
 const W_ODDS = wNum('odds', 1) !== 0;
 const W_MIN = 2, W_MAX = 10;                       // 倍率の範囲(整数)
 const W_DIST = Math.min(3600, Math.max(1000, wNum('dist', 1200)));
-const W_NAMES = ['ASO CASINOカップ', '北九州ステークス', '小倉スプリント', 'ジャックポット賞', 'ロイヤルフラッシュ賞', 'ブラックジャック特別', 'バカラ記念', 'ルーレットカップ',
+const W_NAMES = ['ASO市楽座カップ', '北九州ステークス', '小倉スプリント', 'ジャックポット賞', 'ロイヤルフラッシュ賞', 'ブラックジャック特別', 'バカラ記念', 'ルーレットカップ',
   'フルハウスステークス', 'エースハイ賞', 'ダブルダウン特別', 'ストレートフラッシュ杯'];
 const W_HIST_KEY = 'casino_keiba_hist';
 const wResult = document.getElementById('wResult'), wHelp = document.getElementById('wHelp');
@@ -4439,7 +4447,7 @@ function renderCard() {
     <div class="hint">${W_ODDS ? '倍率は1着を当てたときの払い戻し倍率（単勝）' : '1着になる馬を予想してください'}</div>
   </div>
   <div class="blist">${rows}</div>
-  <div class="bft"><div class="whist">${histHTML()}</div><button data-w="pause" id="wPause"></button><button class="main go" data-w="go">発走</button></div>`;
+  <div class="bft"><div class="whist">${histHTML()}</div></div>`;
   updateCardTimer(true);
 }
 function updateCardTimer(force) {
@@ -4470,11 +4478,12 @@ function watchResult() {
     <div class="win"><span class="big" style="background:${WAKU[waku(w)]};color:${WAKU_TXT[waku(w)]}">${w + 1}</span>
       <div class="wn"><i>1着</i><b>${runners[w].o.name}</b><em>${pop[w]}番人気${W_ODDS ? `　倍率 <strong>${wOdds(w)}倍</strong>` : ''}</em><span>タイム ${fmt(t1)}</span></div></div>
     <div class="wlist">${o.slice(1).map((h, k) => `<div><span class="pos">${k + 2}着</span>${badge(h)}<span>${runners[h].o.name}</span><small>${pop[h]}番人気${W_ODDS ? ` ${wOdds(h)}倍` : ''}</small></div>`).join('')}</div>
-    <div class="wnext"><div class="wbtns"><button class="main" data-w="next">次のレースへ</button></div><span id="wAutoTxt">${W_AUTO ? '' : 'スペースキーでも進めます'}</span></div>`;
+    <div class="wnext"><span id="wAutoTxt">${W_AUTO ? '' : 'まもなく次のレースです'}</span></div>`;
   wResult.style.display = 'flex';
 }
 function watchNext() { if (wPhase === 'result') watchNewRace(); }
 function watchTick(dt) {
+  wSendT += dt; if (wSendT > 0.5) { wSendT = 0; wSend(); }
   if (wPhase === 'card') {
     if (!wPaused) wLeft -= dt;
     wCardT += dt; if (wCardT > 0.2) { wCardT = 0; updateCardTimer(); }
@@ -4487,14 +4496,15 @@ function watchTick(dt) {
 function toggleFull() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }
 let wHelpT = 0;
 function showHelp() {
-  wHelp.innerHTML = 'スペース/Enter：今すぐ発走・次のレースへ　P：時間を止める/再開　F：全画面　H：この説明';
+  wHelp.innerHTML = 'スマホの管理画面（/admin.html）から操作できます　キー：スペース＝開始・発走・次へ　P＝一時停止　S＝待機画面　F＝全画面';
   wHelp.style.display = 'block'; clearTimeout(wHelpT); wHelpT = setTimeout(() => wHelp.style.display = 'none', 6000);
 }
 addEventListener('keydown', ev => {
   if (ev.repeat) return;
   const k = ev.key.toLowerCase();
-  if (k === ' ' || k === 'enter') { ev.preventDefault(); if (wPhase === 'card') watchStart(); else if (wPhase === 'result') watchNext(); }
+  if (k === ' ' || k === 'enter') { ev.preventDefault(); if (wPhase === 'standby') watchBegin(); else if (wPhase === 'card') watchStart(); else if (wPhase === 'result') watchNext(); }
   else if (k === 'p' && wPhase === 'card') { wPaused = !wPaused; updateCardTimer(true); }
+  else if (k === 's') watchStandby();
   else if (k === 'f') toggleFull();
   else if (k === 'h') showHelp();
 });
@@ -4511,7 +4521,54 @@ for (const el of [wResult]) el.addEventListener('click', ev => {
   else if (a === 'pause') { wPaused = !wPaused; updateCardTimer(true); }
   else if (a === 'next') watchNext();
 });
-function watchBoot() { watchNewRace(); refreshView(); showHelp(); }
+// ---- 待機画面 ----
+// サーバー(Railwayなど)から開いたときは「まもなく開始」の待機画面から始め、スマホの管理画面の「観戦を開始」かスペースキーで始める
+// index.htmlを直接開いたとき(管理画面につながらない)は、これまでどおりすぐ出馬表から始める。?standby=0 でも待機画面なし
+const W_STANDBY = wNum('standby', 1) !== 0;
+const wStandby = document.getElementById('wStandby');
+function watchStandby() {
+  wPhase = 'standby'; wPaused = false;
+  betSheet.classList.remove('open'); wResult.style.display = 'none';
+  resetRace(); startPaddock(); refreshView();
+  wStandby.innerHTML = `<div class="t">ASO市楽座 <b>競馬</b></div><div class="s">まもなく開始します</div>
+    ${wHist.length ? `<div class="h">${histHTML()}</div>` : ''}<div class="c" id="wConn"></div>`;
+  wStandby.style.display = 'flex'; wSend(true);
+}
+function watchBegin() { if (wPhase !== 'standby') return; wStandby.style.display = 'none'; watchNewRace(); }
+// ---- スマホの管理画面からの遠隔操作(socket.io) ----
+let wSock = null, wSendT = 0;
+function wState() {
+  const st = { phase: wPhase, raceNo, name: race.name || '', info: race.name ? `${race.surface}${D}m ${{ 晴: '☀', 曇: '☁', 雨: '☂', 雪: '❄' }[race.weather] || ''}${BABA[race.baba] || ''}` : '',
+    left: Math.max(0, Math.ceil(wLeft)), paused: wPaused, state,
+    horses: runners.map(r => ({ n: r.i + 1, name: r.o.name, pop: pop[r.i], odds: W_ODDS ? wOdds(r.i) : null })),
+    order: (wPhase === 'race' || wPhase === 'result') ? curOrder.map(i => i + 1) : [],
+    result: wPhase === 'result' ? finish.map(r => r.i + 1) : [],
+    hist: wHist.slice(-10).map(h => h.n), at: Date.now() };
+  return st;
+}
+function wSend(force) { if (wSock && wSock.connected) wSock.emit('state', wState()); }
+function wCmd(c) {
+  if (c === 'begin') watchBegin();
+  else if (c === 'go') watchStart();
+  else if (c === 'pause' && wPhase === 'card') { wPaused = true; updateCardTimer(true); }
+  else if (c === 'resume' && wPhase === 'card') { wPaused = false; updateCardTimer(true); }
+  else if (c === 'add30' && wPhase === 'card') { wLeft += 30; updateCardTimer(true); }
+  else if (c === 'next') watchNext();
+  else if (c === 'standby') watchStandby();
+  wSend(true);
+}
+function wConnect() {
+  if (window.__noSock || typeof io === 'undefined' || location.protocol === 'file:') return false;
+  wSock = io();
+  wSock.on('connect', () => { wSock.emit('hello', 'screen'); wSend(true); const c = document.getElementById('wConn'); if (c) c.textContent = '管理画面とつながっています'; });
+  wSock.on('cmd', wCmd);
+  return true;
+}
+function watchBoot() {
+  const remote = wConnect();
+  if (remote && W_STANDBY) watchStandby(); else watchNewRace();
+  refreshView(); showHelp();
+}
 
 // ================= ループ =================
 resetRace(); watchBoot();
