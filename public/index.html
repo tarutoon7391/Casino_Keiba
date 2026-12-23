@@ -4399,7 +4399,7 @@ function watchNewRace() {
   slip = []; settled = false;
   genRace();
   race.cls = CLASSES[5]; race.world = 1;                         // 国内G1の格(実況が少し盛り上がる)
-  race.name = `第${raceNo}R ${W_NAMES[(raceNo - 1) % W_NAMES.length]}`;
+  race.name = W_NAMES[(raceNo - 1) % W_NAMES.length];              // 「第NR」は画面に出さない(レース名だけ。raceNoは名前を順番に回すためだけに使う)
   setDistance(W_DIST); applyRaceVisual();
   stats = genField(race.cls);
   ownedSlots = {};
