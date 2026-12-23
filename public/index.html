@@ -4578,6 +4578,13 @@ function wState() {
     hist: wHist.slice(-10).map(h => h.n), at: Date.now() };
   return st;
 }
+// これまでの1着を消す(スマホの管理画面から)。保存しているものも消して、いま出ている画面からも消す
+function wClearHist() {
+  wHist = [];
+  try { localStorage.setItem(W_HIST_KEY, '[]'); } catch (e) {}
+  document.querySelectorAll('.whist').forEach(el => el.innerHTML = '');
+  const h = wStandby.querySelector('.h'); if (h) h.remove();
+}
 function wSend(force) { if (wSock && wSock.connected) wSock.emit('state', wState()); }
 function wCmd(c) {
   if (c === 'begin') watchBegin();
@@ -4587,6 +4594,7 @@ function wCmd(c) {
   else if (c === 'add30' && wPhase === 'card') { wLeft += 30; updateCardTimer(true); }
   else if (c === 'next') watchNext();
   else if (c === 'standby') watchStandby();
+  else if (c === 'clearhist') wClearHist();
   wSend(true);
 }
 function wConnect() {

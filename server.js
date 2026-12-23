@@ -9,7 +9,7 @@ const { Server } = require('socket.io');
 const PORT = process.env.PORT || 3000;
 // 管理画面の合言葉。Railwayの変数 ADMIN_KEY で決める(未設定なら 0000)
 const ADMIN_KEY = String(process.env.ADMIN_KEY || '0000');
-const CMDS = new Set(['begin', 'go', 'pause', 'resume', 'add30', 'next', 'standby']);
+const CMDS = new Set(['begin', 'go', 'pause', 'resume', 'add30', 'next', 'standby', 'clearhist']);
 const SP_STYLES = ['大逃げ', '超大逃げ', 'まくり', '超まくり', '直線一気', '超直線一気'];
 
 const app = express();

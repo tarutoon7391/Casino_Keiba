@@ -101,6 +101,7 @@ button:active:not(:disabled){transform:scale(.98)}
   <div class="card" id="histCard" style="display:none">
     <div class="ttl">これまでの1着</div>
     <div class="hist" id="hist"></div>
+    <button class="warn" id="bClearHist" style="width:100%;margin-top:12px">これまでの1着を消す</button>
   </div>
 </div>
 
@@ -141,6 +142,7 @@ button:active:not(:disabled){transform:scale(.98)}
   $('bPause').onclick = () => { if (st && st.phase === 'card') send(st.paused ? 'resume' : 'pause'); };
   $('bAdd').onclick = () => send('add30');
   $('bNext').onclick = () => send('next');
+  $('bClearHist').onclick = () => { if (confirm('これまでの1着の記録をすべて消しますか？（元に戻せません）')) send('clearhist'); };
   $('bStandby').onclick = () => { if (confirm('待機画面に戻しますか？レース中なら止まります')) send('standby'); };
 
   // ---- 特殊脚質の設定 ----
